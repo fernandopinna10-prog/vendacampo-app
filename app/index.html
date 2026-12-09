@@ -765,6 +765,7 @@
         </label>
         <div id="descExtraWrap" style="display:none;">
           <p style="font-size:13px;color:var(--ink-soft);margin:0 0 8px;">Em cada produto, use <b>desconto extra (%)</b> ou <b>preço combinado</b> (sementes: R$ por kg; demais: R$ por saco ou frasco, sem o frete). O preço combinado substitui o desconto. Deixe em branco o que não mudar.</p>
+          <p style="font-size:13px;margin:0 0 8px;"><b>Fechar no preço final:</b> o cliente pediu para arredondar (ex.: de R$ 100,35 para R$ 100,00)? Digite o preço que ele vai pagar, <b>já com o frete</b>, ou toque em <b>↓</b> para tirar os centavos. O app ajusta o valor do produto, a comissão e o total em cima desse preço.</p>
           <div style="overflow-x:auto;"><table class="sim-table" id="descExtraLista"></table></div>
           <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-top:10px;">
             <div>
@@ -898,6 +899,7 @@
       <div class="btn-row">
         <button class="btn btn-primary" id="btnPdf">⬇️ Gerar PDF (cliente)</button>
         <button class="btn btn-ghost" id="btnWhats">💬 Abrir no WhatsApp (cliente)</button>
+        <button class="btn btn-ghost" id="btnCards" type="button" onclick="carregarCards().then(()=>enviarCards(cardsDoOrcamento()))">📄 Enviar cards dos produtos</button>
         <button class="btn btn-ghost" id="btnSalvar">💾 Salvar no histórico</button>
         <button class="btn btn-danger" id="btnLimparTudo">🧹 Limpar orçamento e cadastro</button>
       </div>
@@ -909,6 +911,8 @@
       <p class="page-sub">Orçamentos salvos automaticamente neste aparelho. Faça backup de vez em quando (ou ao trocar de celular) para não perder os dados.</p>
 
       <div class="card hist-hoje" id="histHoje" style="display:none;"></div>
+      <div class="btn-row mt8" style="margin-bottom:8px;"><button class="btn btn-ghost" id="btnClientes" onclick="toggleClientes()">👥 Clientes e recompras</button></div>
+      <div class="card hist-hoje" id="histClientes" style="display:none;"></div>
       <div class="btn-row mt8" style="margin-bottom:16px;">
         <button class="btn btn-ghost" id="btnExport">⬇️ Exportar backup (.json)</button>
         <button class="btn btn-ghost" id="btnExportCsv">📊 Exportar planilha (.csv)</button>
@@ -1037,6 +1041,10 @@
         <h3>📄 Materiais técnicos</h3>
         <p class="page-sub" style="margin-top:-6px;">Materiais de apoio cadastrados pelo administrador.</p>
         <div id="desMateriaisList"><div class="empty-state">Carregando...</div></div>
+        <h3 class="mt16">🗂️ Cards dos produtos — níveis de garantia</h3>
+        <p class="page-sub" style="margin-top:-6px;">Toque no produto para ver o card. 📤 envia a imagem para o cliente (WhatsApp).</p>
+        <input type="text" id="cardsBusca" placeholder="Buscar (ex.: top line, winter, leite)" autocomplete="off" oninput="renderCardsMateriais()">
+        <div id="cardsLista"><div class="empty-state">Carregando os cards...</div></div>
       </div>
     </div>
 
@@ -1077,6 +1085,30 @@
     <div class="btn-row mt16">
       <button class="btn btn-primary" id="perdaOk">Salvar</button>
       <button class="btn btn-ghost" id="perdaCancel">Cancelar</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="cardOverlay" style="display:none;" onclick="if(event.target===this) fecharCard()">
+  <div class="modal-box" style="max-width:420px;padding:12px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;"><b id="cardTitulo"></b><button type="button" class="btn btn-ghost btn-sm" onclick="fecharCard()">✕</button></div>
+    <img id="cardImg" style="display:block;width:100%;max-height:68vh;object-fit:contain;border-radius:10px;background:#f2f4f7;">
+    <div id="cardErro" class="info-note mt8" style="display:none;">Não foi possível abrir o card (sem internet?).</div>
+    <div class="btn-row mt8">
+      <button type="button" class="btn btn-primary" id="cardEnviar" onclick="enviarCards([cardAberto])">📤 Enviar ao cliente</button>
+      <button type="button" class="btn btn-ghost" onclick="fecharCard()">Fechar</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="recompraOverlay" style="display:none;">
+  <div class="modal-box">
+    <h3>🔁 Previsão de recompra</h3>
+    <p class="page-sub" id="recCliente" style="margin:0 0 4px;"></p>
+    <div style="font-size:12.5px;color:var(--ink-soft);">Quanto tempo o produto dura no cocho. O app avisa 15 dias antes de acabar, para você oferecer o próximo pedido.</div>
+    <div id="recItens"></div>
+    <div class="btn-row mt16">
+      <button class="btn btn-primary" id="recOk" onclick="salvarRecompra()">Salvar</button>
+      <button class="btn btn-ghost" id="recCancel" onclick="fecharRecompra()">Agora não</button>
+      <button class="btn btn-ghost" id="recRemover" onclick="removerRecompra()" style="display:none;">Remover previsão</button>
     </div>
   </div>
 </div>
@@ -1525,6 +1557,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
    partir dessa cópia. O arquivo fica em /app/sw.js (uma pasta acima da
    pasta de cada cliente), por isso o caminho relativo é "../sw.js".
    ===================================================================== */
+window.addEventListener('load', ()=>{ setTimeout(()=>{ carregarCards().then(l=>{ if(l && l.length && typeof renderCatalog === 'function'){ try{ renderCatalog(); }catch(e){} } }); }, 800); });
 if('serviceWorker' in navigator){
   window.addEventListener('load', ()=>{
     navigator.serviceWorker.register('../sw.js').catch(()=>{
@@ -1540,7 +1573,7 @@ if('serviceWorker' in navigator){
 /*<<<DATA:BRANDING_START>>>*/
 const BRANDING = {"empresa":"VendaCampo","subtitulo":"Vendas em campo","cor":"#f17909","logo":null,"apiUrl":"https://vendacampo-licenca.onrender.com"};
 /*<<<DATA:BRANDING_END>>>*/
-const APP_VERSION = "2.5.1";
+const APP_VERSION = "2.8.0";
 
 /* =====================================================================
    SESSÃO DO VENDEDOR — login individual conferido no servidor.
@@ -1802,6 +1835,23 @@ function setPrecoComb(cod, val){
   else { const v = numeroBR(txt); if(v > 0) state.precoComb[cod] = v; else delete state.precoComb[cod]; }
   renderDescontoExtra(false); renderOrcamento();
 }
+function setPrecoFinal(cod, val){
+  if(!state.precoFinal) state.precoFinal = {};
+  const txt = String(val == null ? '' : val).trim();
+  if(txt === '') delete state.precoFinal[cod];
+  else { const v = numeroBR(txt); if(v > 0) state.precoFinal[cod] = Math.round(v*100)/100; else delete state.precoFinal[cod]; }
+  renderDescontoExtra(true); renderOrcamento();
+}
+function arredondarPrecoFinal(cod){
+  // tira os centavos do preço que o cliente vê hoje (ex.: R$ 100,35 → R$ 100,00)
+  const atual = (state.precoFinal||{})[cod];
+  if(atual != null){ delete state.precoFinal[cod]; }
+  const it = calcOrcamento().items.find(x=>String(x.p.cod)===String(cod));
+  if(!it){ return; }
+  const un = it.linha==='sementes' ? it.precoFinal/it.p.peso : it.precoFinal;
+  const v = it.linha==='sementes' ? Math.floor(un*10 + 1e-9)/10 : Math.floor(un + 1e-9);
+  setPrecoFinal(cod, String(v > 0 ? v : un).replace('.', ','));
+}
 function setComissaoComb(l, val){
   if(!state.comissaoComb) state.comissaoComb = {};
   const txt = String(val == null ? '' : val).trim();
@@ -1930,18 +1980,17 @@ function renderHistHoje(){
   const atrasados = calcularAbertos().filter(h=>h.atrasado);
   const retomar = calcularRetomadas().filter(h=>h._vencida);
   const lista = atrasados.map(h=>({h, txt:`${fmtBRL(h.total||0)} · ${h.diasPendente} dia(s) sem resposta`}))
-    .concat(retomar.map(h=>({h, txt:`perdido · hora de retomar · potencial ${fmtBRL(valorPotencial(h))}`})));
+    .concat(retomar.map(h=>({h, txt:`perdido · hora de retomar · potencial ${fmtBRL(valorPotencial(h))}`})))
+    .concat(calcularRecompras().filter(h=>h._vencida).map(h=>({h, rec:true, txt:`🔁 recompra · suplemento acaba ~${fmtDataISO(h.recompra.fim)}`})));
   if(!lista.length){ box.style.display = 'none'; box.innerHTML = ''; return; }
   box.style.display = '';
-  box.innerHTML = `<h3>🔔 Para retornar hoje <span style="font-weight:400;color:var(--ink-soft);">(${lista.length})</span></h3>` + lista.slice(0, 15).map(({h, txt})=>{
-    let tel = String((h.cliente && h.cliente.tel) || '').replace(/\D/g,'');
-    if(tel.length===13 && tel.startsWith('55')) tel = tel.slice(2);
-    const wa = tel.length >= 10 ? 'https://wa.me/55' + tel : '';
+  box.innerHTML = `<h3>🔔 Para retornar hoje <span style="font-weight:400;color:var(--ink-soft);">(${lista.length})</span></h3>` + lista.slice(0, 15).map(({h, txt, rec})=>{
+    const wa = linkWaCliente(h.cliente, rec ? textoRecompra(h) : '');
     return `<div class="hist-item">
       <div class="hi-main"><b>${esc(h.cliente.nome)}</b><span>Nº ${esc(formatarCodigo(h.numero))} · ${esc(txt)}</span></div>
-      ${wa ? `<a class="btn btn-primary btn-sm" href="${esc(wa)}" target="_blank" rel="noopener" onclick="registrarContato(${Number(h.id)})">💬 WhatsApp</a>` : ''}
-      <button class="btn btn-ghost btn-sm" onclick="reabrirComoNovo(${Number(h.id)})">▶ Refazer com preços de hoje</button>
-      <button class="btn btn-ghost btn-sm" onclick="lembrarNaAgenda(${Number(h.id)})">📅 Agenda</button>
+      ${wa ? `<a class="btn btn-primary btn-sm" href="${esc(wa)}" target="_blank" rel="noopener" onclick="${rec ? 'registrarRecompra' : 'registrarContato'}(${Number(h.id)})">💬 WhatsApp</a>` : ''}
+      <button class="btn btn-ghost btn-sm" onclick="${rec ? 'recompraRefazer' : 'reabrirComoNovo'}(${Number(h.id)})">▶ ${rec ? 'Novo pedido' : 'Refazer'} com preços de hoje</button>
+      ${rec ? `<button class="btn btn-ghost btn-sm" onclick="registrarRecompra(${Number(h.id)})">✓ Já falei</button>` : `<button class="btn btn-ghost btn-sm" onclick="lembrarNaAgenda(${Number(h.id)})">📅 Agenda</button>`}
     </div>`;
   }).join('');
 }
@@ -2585,6 +2634,7 @@ let state = {
   descExtraPct: 0,
   descExtraMap: {},
   linhas: {},           // por linha (sementes, medicamentos): {tipo, term, descIdx, inseticida}
+  precoFinal: {},       // negociação especial: preço final fechado com o cliente, com frete {cod: R$} (sementes: R$/kg)
   precoComb: {},        // negociação especial: preço combinado por produto {cod: R$} (sementes: R$/kg)
   comissaoComb: {},     // negociação especial: comissão combinada por linha {linha: %}
   negAprovadoPor: '', negObs: '',
@@ -2728,6 +2778,10 @@ function renderCopiloto(){
     linhas.push(`🔔 <b>${esc(h.cliente.nome)}</b> — hora de retomar a negociação de <b>${valorOuMascara(fmtBRL(valorPotencial(h)))}</b>`);
   });
   if(retomadasVencidas.length>3) linhas.push(`🔔 e mais ${retomadasVencidas.length-3} cliente(s) para retomar — <a href="#" onclick="showView('desempenho');return false;" style="color:var(--brand-dark);font-weight:700;">ver todos</a>`);
+  { const recs = calcularRecompras(), recV = recs.filter(h=>h._vencida), recP = recs.filter(h=>!h._vencida && h.recompra.aviso <= somarDiasISO(15));
+    recV.slice(0,3).forEach(h=> linhas.push(`🔁 <b>${esc(h.cliente.nome)}</b> — hora da recompra (o suplemento acaba por volta de ${fmtDataISO(h.recompra.fim)})`));
+    if(recV.length>3) linhas.push(`🔁 e mais ${recV.length-3} cliente(s) para recompra — <a href="#" onclick="showView('historico');return false;" style="color:var(--brand-dark);font-weight:700;">ver todos</a>`);
+    if(recP.length>0) linhas.push(`🗓️ ${recP.length} recompra${recP.length>1?'s':''} chegando nos próximos 15 dias`); }
   if(retomadasProx.length>0) linhas.push(`🗓️ ${retomadasProx.length} retomada${retomadasProx.length>1?'s':''} agendada${retomadasProx.length>1?'s':''} nos próximos 7 dias`);
   const metaTon = lerMetaMensal();
   if(metaTon > 0){
@@ -2877,6 +2931,98 @@ function esc(t){
   return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 function jsArg(v){ return esc(JSON.stringify(String(v == null ? '' : v))); }
+
+/* =====================================================================
+   CARDS DOS PRODUTOS (níveis de garantia) — imagens publicadas no GitHub,
+   na pasta app/cards, com a lista em app/cards/cards.json. Para trocar ou
+   incluir um card basta subir a imagem e a lista nova: o app não muda.
+   ===================================================================== */
+const CARDS_BASE = (/github\.io$/i.test(location.hostname) && /\/app\//.test(location.pathname))
+  ? 'cards/' : 'https://fernandopinna10-prog.github.io/vendacampo-app/app/cards/';
+const CARDS_CACHE_KEY = 'vendasapp_cards_lista';
+let CARDS = null, cardsPromessa = null, cardAberto = null;
+function cardsValidar(lista){
+  return (Array.isArray(lista) ? lista : []).filter(c=> c && typeof c.nome==='string' && /^[a-z0-9-]+\.jpg$/.test(String(c.arquivo||'')))
+    .map(c=>({nome:c.nome.slice(0,80), cat:String(c.cat||'Outros').slice(0,60), arquivo:c.arquivo, nomes:Array.isArray(c.nomes) ? c.nomes.map(String) : []}));
+}
+// O card é ligado ao produto pelo nome (sem acento, maiúsculas ou espaços extras) — a lista pública não tem códigos
+function nomeCardChave(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim(); }
+function carregarCards(){
+  if(CARDS && CARDS.length) return Promise.resolve(CARDS);
+  if(cardsPromessa) return cardsPromessa;
+  cardsPromessa = fetch(CARDS_BASE + 'cards.json', {cache:'no-cache'})
+    .then(r=>{ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(j=>{ CARDS = cardsValidar(j && j.cards); try{ localStorage.setItem(CARDS_CACHE_KEY, JSON.stringify(CARDS)); }catch(e){} return CARDS; })
+    .catch(()=>{ try{ CARDS = cardsValidar(JSON.parse(localStorage.getItem(CARDS_CACHE_KEY) || 'null')); }catch(e){ CARDS = []; } return CARDS; })
+    .finally(()=>{ cardsPromessa = null; });
+  return cardsPromessa;
+}
+function cardDoProduto(cod){
+  const p = findProduct(cod); if(!p || !CARDS) return null;
+  const k = nomeCardChave(p.nome);
+  return CARDS.find(c=> nomeCardChave(c.nome)===k || c.nomes.some(n=>nomeCardChave(n)===k)) || null;
+}
+function cardUrl(c){ return CARDS_BASE + c.arquivo; }
+function cardsDoOrcamento(){
+  const vistos = new Set(), out = [];
+  state.cart.forEach(it=>{ const c = cardDoProduto(it.cod); if(c && !vistos.has(c.arquivo)){ vistos.add(c.arquivo); out.push(c); } });
+  return out;
+}
+function renderCardsMateriais(){
+  const box = document.getElementById('cardsLista');
+  if(!box) return;
+  if(CARDS === null){ box.innerHTML = '<div class="empty-state">Carregando os cards...</div>'; carregarCards().then(renderCardsMateriais); return; }
+  if(!CARDS.length){ box.innerHTML = '<div class="empty-state">Não foi possível carregar os cards agora (sem internet?). Tente de novo mais tarde.</div>'; return; }
+  const q = (document.getElementById('cardsBusca')?.value || '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  const lista = CARDS.filter(c=> !q || (c.nome + ' ' + c.cat).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q));
+  if(!lista.length){ box.innerHTML = '<div class="empty-state">Nenhum card com esse nome.</div>'; return; }
+  let h = '', cat = null;
+  lista.forEach(c=>{
+    if(c.cat !== cat){ h += `<div class="cat-heading" style="margin-top:10px;">${esc(c.cat)}</div>`; cat = c.cat; }
+    const idx = CARDS.indexOf(c);
+    h += `<div class="card-linha" style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);">
+      <button type="button" class="btn btn-ghost btn-sm" style="flex:1;justify-content:flex-start;text-align:left;" onclick="abrirCard(${idx})">📄 ${esc(c.nome)}</button>
+      <button type="button" class="btn btn-ghost btn-sm" title="Enviar ao cliente" onclick="enviarCards([CARDS[${idx}]])">📤</button>
+    </div>`;
+  });
+  box.innerHTML = h;
+}
+function abrirCard(idx){
+  const c = (CARDS||[])[idx]; if(!c) return;
+  cardAberto = c;
+  document.getElementById('cardTitulo').textContent = c.nome;
+  const img = document.getElementById('cardImg');
+  img.alt = 'Card ' + c.nome;
+  img.onerror = ()=>{ document.getElementById('cardErro').style.display = ''; };
+  document.getElementById('cardErro').style.display = 'none';
+  img.src = cardUrl(c);
+  document.getElementById('cardOverlay').style.display = 'flex';
+}
+function verCardProduto(cod){
+  const c = cardDoProduto(cod);
+  if(!c){ toast('Este produto ainda não tem card'); return; }
+  abrirCard(CARDS.indexOf(c));
+}
+function fecharCard(){ document.getElementById('cardOverlay').style.display = 'none'; document.getElementById('cardImg').removeAttribute('src'); cardAberto = null; }
+async function enviarCards(lista){
+  lista = (lista||[]).filter(Boolean);
+  if(!lista.length){ toast('Nenhum produto deste orçamento tem card'); return; }
+  toast(lista.length > 1 ? `Preparando ${lista.length} cards...` : 'Preparando o card...');
+  let arquivos;
+  try{
+    arquivos = await Promise.all(lista.map(async c=>{
+      const r = await fetch(cardUrl(c)); if(!r.ok) throw new Error('HTTP ' + r.status);
+      return new File([await r.blob()], 'Card ' + c.nome.replace(/[\\/:*?"<>|%]/g,'') + '.jpg', {type:'image/jpeg'});
+    }));
+  }catch(e){ toast('Sem internet: não consegui baixar o card agora.'); return; }
+  if(navigator.canShare && navigator.canShare({files: arquivos})){
+    try{ await navigator.share({files: arquivos, title: lista.length > 1 ? 'Cards dos produtos' : lista[0].nome}); return; }
+    catch(e){ if(e && e.name === 'AbortError') return; }
+  }
+  // Sem a tela de compartilhar (ex.: computador): baixa as imagens para anexar no WhatsApp
+  arquivos.forEach(f=>{ const u = URL.createObjectURL(f); const a = document.createElement('a'); a.href = u; a.download = f.name; a.click(); setTimeout(()=>URL.revokeObjectURL(u), 2000); });
+  toast(arquivos.length > 1 ? 'Cards baixados — anexe no WhatsApp do cliente' : 'Card baixado — anexe no WhatsApp do cliente');
+}
 function urlSegura(u){ return /^https?:\/\//i.test(String(u || '').trim()) ? String(u).trim() : ''; }
 function fmtBRL(v){
   return (v||0).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
@@ -3096,7 +3242,7 @@ function buildCatalogHtml(filtered, vendas){
       <div class="prod-card">
         <div class="prod-main">
           <div class="prod-name">${esc(p.nome)}${isMaisVendido?' <span class="tag-maisvendido">🔥 Mais vendido</span>':''}</div>
-          <div class="prod-meta">Código ${esc(p.cod)} · ${p.linha ? esc(detalheProduto(p)) : 'Saco '+p.peso+' Kg'}${inCart?` · <span style="color:var(--ok);font-weight:700;">${p.linha ? esc(unidadeQtd(p, inCart.qty)) : inCart.qty} no orçamento</span>`:''}</div>
+          <div class="prod-meta">${cardDoProduto(p.cod) ? `<a href="#" class="link-card" style="font-weight:700;color:var(--brand-dark);" onclick="verCardProduto(${jsArg(p.cod)});return false;">📄 Card</a> · ` : ''}Código ${esc(p.cod)} · ${p.linha ? esc(detalheProduto(p)) : 'Saco '+p.peso+' Kg'}${inCart?` · <span style="color:var(--ok);font-weight:700;">${p.linha ? esc(unidadeQtd(p, inCart.qty)) : inCart.qty} no orçamento</span>`:''}</div>
           ${p.linha==='sementes' && kgHaMax(p.kgha) ? `<div class="ha-box">Área <input type="text" inputmode="decimal" autocomplete="off" placeholder="ha" id="ha-${esc(p.cod)}" oninput="calcHa(${jsArg(p.cod)})"> ha → calcula os sacos</div><div class="ha-info" id="haInfo-${esc(p.cod)}"></div>` : ''}
         </div>
         <div class="prod-prices">
@@ -3457,8 +3603,73 @@ function protocoloLote(r, lote, nLotes, idx){
     ganho, arrobas,
     custoKgGanho: ganho>0 ? custoCab/ganho : null,
     custoArroba: arrobas>0 ? custoCab/arrobas : null,
+    cria: criaCalculo(lote, cab, custoCab, pv0),
     ...mg
   };
+}
+/* ---- Cria: benefício estimado da suplementação de vacas ----
+   Referências (Embrapa/Scot; BeefPoint; Canal Rural): prenhez média no Brasil 65–70%,
+   meta 80%; peso à desmama médio ~180 kg, ideal >= 50% do peso da vaca; melhores
+   fazendas 160–200 kg de bezerro desmamado por vaca exposta (Brasil ~100 kg).
+   Nenhum estudo fixa quanto o suplemento sobe a prenhez: tudo é estimativa e o
+   vendedor ajusta os números com o cliente. */
+const CRIA_PADRAO = {criaPrenhez:65, criaMeta:80, criaPeso:180, criaMort:3};
+function criaDefaults(l){
+  Object.keys(CRIA_PADRAO).forEach(k=>{ if(l[k]===undefined || l[k]==='') l[k] = CRIA_PADRAO[k]; });
+  if(l.criaPrecoKg===undefined) l.criaPrecoKg = '';
+}
+function criaCalculo(lote, cab, custoCab, pv0){
+  if(!lote || lote.categoria!=='Vaca de cria') return null;
+  const pa = Number(lote.criaPrenhez)||0, pm = Number(lote.criaMeta)||0, peso = Number(lote.criaPeso)||0;
+  if(!(pa>0) || !(pm>0) || !(peso>0)) return {criaErro:'informe a prenhez atual, a meta e o peso do bezerro à desmama para ver o benefício na cria.'};
+  const mort = Math.min(100, Math.max(0, Number(lote.criaMort)||0))/100, sob = 1-mort;
+  const preco = Number(lote.criaPrecoKg)||0;
+  const c = {pa, pm, peso, mortPct: mort*100, preco, ganhoOk: pm>pa};
+  c.kgVacaAtual = pa/100*sob*peso; c.kgVacaMeta = pm/100*sob*peso;
+  c.relDesmama = pv0>0 ? peso/pv0*100 : null;
+  const custoLote = custoCab*cab;
+  if(cab>0){
+    c.desmAtual = cab*pa/100*sob; c.desmMeta = cab*pm/100*sob; c.bezMais = c.desmMeta-c.desmAtual;
+    c.custoPorBezerro = c.desmMeta>0 ? custoLote/c.desmMeta : null;
+  }
+  if(preco>0){
+    c.valorBezerro = peso*preco;
+    c.receitaMaisVaca = (pm-pa)/100*sob*c.valorBezerro;
+    c.saldoVaca = c.receitaMaisVaca - custoCab;
+    c.ptsEquilibrio = (custoCab>0 && sob>0) ? custoCab/(sob*c.valorBezerro)*100 : null;
+    c.prenhezEquilibrio = c.ptsEquilibrio!=null ? pa + c.ptsEquilibrio : null;   // prenhez que já paga o suplemento
+    if(cab>0){
+      c.receitaMais = c.bezMais*c.valorBezerro; c.saldo = c.receitaMais - custoLote;
+      c.retorno = custoLote>0 ? c.receitaMais/custoLote : null;
+      c.bezPagam = custoLote>0 ? custoLote/c.valorBezerro : null;
+    }
+  }
+  return c;
+}
+// Bezerro é contado inteiro: "cerca de 15 bezerros" (a conta por dentro continua exata)
+function textoBezerros(n){
+  const r = Math.round(Number(n)||0);
+  if(r < 1) return 'menos de 1 bezerro';
+  return r === 1 ? '1 bezerro' : fmtNum(r) + ' bezerros';
+}
+function pctTxt(v){ return fmtNum(Math.round((Number(v)||0)*10)/10) + '%'; }
+function criaResumoHtml(c, L){
+  const soft = 'color:var(--ink-soft);';
+  if(c.criaErro) return `<div style="font-size:12.5px;margin-top:6px;${soft}">🐄 ${esc(c.criaErro.charAt(0).toUpperCase()+c.criaErro.slice(1))}</div>`;
+  let h = `<div class="cria-box" style="margin-top:8px;padding:9px 11px;border-radius:10px;background:var(--brand-light);font-size:13px;line-height:1.45;"><div style="font-weight:800;color:var(--brand-dark);margin-bottom:2px;">🐄 Benefício na cria (estimativa)</div>`;
+  if(!c.ganhoOk) return h + `<div>A meta de prenhez (${fmtNum(c.pm)}%) precisa ser maior que a prenhez atual (${fmtNum(c.pa)}%).</div></div>`;
+  h += `<div>Prenhez de <b>${fmtNum(c.pa)}%</b> para <b>${fmtNum(c.pm)}%</b>${L.cab>0 ? ` → cerca de <b>${textoBezerros(c.bezMais)} a mais</b> desmamados no lote <span style="${soft}">(de ${fmtNum(Math.round(c.desmAtual))} para ${fmtNum(Math.round(c.desmMeta))})</span>` : ''}</div>`;
+  h += `<div>Kg de bezerro desmamado por vaca: <b>${fmtNum(Math.round(c.kgVacaAtual))} → ${fmtNum(Math.round(c.kgVacaMeta))} kg</b> <span style="${soft}">(média Brasil ≈ 100 kg; melhores fazendas 160–200 kg)</span></div>`;
+  if(c.valorBezerro){
+    h += `<div>Cada bezerro vale cerca de <b>${fmtBRL(c.valorBezerro)}</b> <span style="${soft}">(${fmtNum(c.peso)} kg a ${fmtBRL(c.preco)}/kg)</span></div>`;
+    if(c.receitaMais!=null) h += `<div>Receita a mais: <b>${fmtBRL(c.receitaMais)}</b> · suplemento ${fmtBRL(L.custoLote)} · <b>saldo ${fmtBRL(c.saldo)}</b>${c.retorno!=null ? ` <span style="${soft}">(${fmtBRL(c.retorno)} de volta para cada R$ 1,00 no suplemento)</span>` : ''}</div>`;
+    else h += `<div>Por vaca: receita a mais <b>${fmtBRL(c.receitaMaisVaca)}</b> · suplemento ${fmtBRL(L.custoCab)} · <b>saldo ${fmtBRL(c.saldoVaca)}</b></div>`;
+    if(c.prenhezEquilibrio!=null) h += `<div>O suplemento se paga se a prenhez subir de <b>${pctTxt(c.pa)}</b> para <b>${pctTxt(c.prenhezEquilibrio)}</b>${c.bezPagam!=null ? ` <span style="${soft}">(${c.bezPagam<1 ? 'menos de 1 bezerro' : 'cerca de ' + textoBezerros(c.bezPagam)} a mais no lote)</span>` : ''}. Acima disso, é lucro.</div>`;
+  } else h += `<div style="${soft}">Informe o preço do bezerro (R$/kg) para ver a receita a mais e o retorno.</div>`;
+  if(c.custoPorBezerro) h += `<div style="${soft}">Suplemento por bezerro desmamado: ${fmtBRL(c.custoPorBezerro)}</div>`;
+  if(c.relDesmama!=null) h += `<div style="${soft}">Desmama com ${fmtNum(Math.round(c.relDesmama))}% do peso da vaca (ideal: 50% ou mais).</div>`;
+  h += `<div style="font-size:11.5px;${soft}margin-top:3px;">Referências: prenhez média no Brasil 65–70%, meta 80% (Embrapa). O resultado depende também de sanidade, manejo reprodutivo, genética e pasto.</div></div>`;
+  return h;
 }
 // Resultado do protocolo: {erro} | {lotes:[...], multi, consolidado...} | null (desligado)
 function protocoloDados(r){
@@ -3540,6 +3751,7 @@ function protoLote(id){ return state.protocolo.lotes.find(l=>l.id===id); }
 function setLote(id, campo, valor, rerender){
   const l = protoLote(id); if(!l) return;
   l[campo] = valor;
+  if(campo==='categoria' && valor==='Vaca de cria') criaDefaults(l);
   if(rerender) renderProtocoloUI(); else atualizarProtoResumo();
 }
 function protoAddLote(){
@@ -3587,6 +3799,7 @@ function atualizarProtoResumo(){
     if(L.custoArroba) h += `<div style="font-size:13px;margin-top:4px;">Suplemento por @ produzida: <b>${fmtBRL(L.custoArroba)}</b> <span style="${soft}">(GMD de ${fmtNum(L.gmd)} kg/dia)</span></div>`;
     if(L.margemCab!==undefined) h += `<div style="font-size:13px;margin-top:4px;">Margem estimada: <b>${fmtBRL(L.margemCab)}</b> por cabeça${L.margemLote!=null?' · <b>'+fmtBRL(L.margemLote)+'</b> no lote':''} <span style="${soft}">(@ a ${fmtBRL(L.precoArroba)}; ROI de ${L.roiPct!=null?fmtNum(Math.round(L.roiPct))+'%':'—'} sobre o custo do suplemento)</span></div>`;
     if(L.margemExtraCab!==undefined) h += `<div style="font-size:13px;margin-top:2px;">Margem só do ganho adicional: <b>${fmtBRL(L.margemExtraCab)}</b> por cabeça${L.margemExtraLote!=null?' · <b>'+fmtBRL(L.margemExtraLote)+'</b> no lote':''} <span style="${soft}">(GMD ${fmtNum(L.gmd)} contra ${fmtNum(L.gmdBase)} kg/dia sem suplemento; ROI de ${L.roiExtraPct!=null?fmtNum(Math.round(L.roiExtraPct))+'%':'—'})</span></div>`;
+    if(L.cria) h += criaResumoHtml(L.cria, L);
     h += `</div>`;
   });
   if(d.multi && d.temTotais){
@@ -3615,7 +3828,7 @@ function renderProtoLotes(){
         ${n>1 ? `<button class="btn btn-ghost btn-sm" onclick="protoRemoveLote(${jsArg(l.id)})">Remover lote</button>` : ''}
       </div>
       <div class="grid-2 mt8">
-        <div><label>Categoria animal</label><select onchange="setLote(${jsArg(l.id)},'categoria',this.value,false)">${PROTO_CATEGORIAS.map(c=>`<option ${c===l.categoria?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+        <div><label>Categoria animal</label><select onchange="setLote(${jsArg(l.id)},'categoria',this.value,true)">${PROTO_CATEGORIAS.map(c=>`<option ${c===l.categoria?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
         <div><label>Sistema de criação</label><select onchange="setLote(${jsArg(l.id)},'sistema',this.value,false)">${PROTO_SISTEMAS.map(c=>`<option ${c===l.sistema?'selected':''}>${c}</option>`).join('')}</select></div>
         <div><label>Nº de cabeças (lote)</label><input type="number" min="0" step="1" inputmode="numeric" placeholder="Ex: 19" value="${esc(l.cab)}" oninput="setLote(${jsArg(l.id)},'cab',this.value,false)"></div>
         <div><label>Peso vivo inicial (kg)</label><input type="number" min="1" step="any" inputmode="decimal" placeholder="Ex: 195" value="${esc(l.pvIni)}" oninput="setLote(${jsArg(l.id)},'pvIni',this.value,false)"></div>
@@ -3624,6 +3837,17 @@ function renderProtoLotes(){
         <div><label>GMD sem suplemento (kg/dia) — opcional</label><input type="number" min="0" step="0.05" inputmode="decimal" placeholder="Ex: 0,3" value="${esc(l.gmdBase||'')}" oninput="setLote(${jsArg(l.id)},'gmdBase',this.value,false)"></div>
         <div><label>Preço da @ (R$) — só para mostrar a margem deste lote</label><input type="number" min="0" step="0.5" inputmode="decimal" placeholder="Em branco = sem margem (ex.: vacas de cria)" value="${esc(l.precoArroba||'')}" oninput="setLote(${jsArg(l.id)},'precoArroba',this.value,false)"></div>
       </div>
+      ${l.categoria==='Vaca de cria' ? `<div class="cria-campos" style="margin-top:10px;padding:10px;border-radius:10px;background:var(--brand-light);">
+        <div style="font-weight:800;color:var(--brand-dark);">🐄 Cria — benefício para o cliente</div>
+        <div style="font-size:12px;color:var(--ink-soft);margin-bottom:4px;">Já vem com as referências da pecuária de cria — ajuste com os números da fazenda.</div>
+        <div class="grid-2">
+          <div><label>Prenhez atual (%)</label><input type="number" min="0" max="100" step="1" inputmode="decimal" placeholder="Média Brasil: 65–70" value="${esc(l.criaPrenhez??'')}" oninput="setLote(${jsArg(l.id)},'criaPrenhez',this.value,false)"></div>
+          <div><label>Meta de prenhez com o protocolo (%)</label><input type="number" min="0" max="100" step="1" inputmode="decimal" placeholder="Meta: 80" value="${esc(l.criaMeta??'')}" oninput="setLote(${jsArg(l.id)},'criaMeta',this.value,false)"></div>
+          <div><label>Peso do bezerro à desmama (kg)</label><input type="number" min="0" step="1" inputmode="decimal" placeholder="Média Brasil: ~180" value="${esc(l.criaPeso??'')}" oninput="setLote(${jsArg(l.id)},'criaPeso',this.value,false)"></div>
+          <div><label>Perdas até a desmama (%)</label><input type="number" min="0" max="100" step="0.5" inputmode="decimal" placeholder="Ex: 3" value="${esc(l.criaMort??'')}" oninput="setLote(${jsArg(l.id)},'criaMort',this.value,false)"></div>
+          <div><label>Preço do bezerro (R$/kg)</label><input type="number" min="0" step="0.1" inputmode="decimal" placeholder="Ex: 13,50" value="${esc(l.criaPrecoKg??'')}" oninput="setLote(${jsArg(l.id)},'criaPrecoKg',this.value,false)"></div>
+        </div>
+      </div>` : ''}
       <div style="margin-top:10px;font-size:13px;"><div style="font-weight:700;margin-bottom:2px;">Produtos deste lote</div>${prodHtml}</div>
     </div>`;
   }).join('') + `<button class="btn btn-ghost btn-sm" style="margin-top:10px;" onclick="protoAddLote()">+ Adicionar outro lote (ex.: engorda)</button>`;
@@ -3955,6 +4179,20 @@ async function desenharPropostaPdf(doc, cli, r, termLabel){
       }
     }
 
+    if(d.cria && !d.cria.criaErro && d.cria.ganhoOk){
+      const c = d.cria;
+      secao('Benefício na cria', 'Prenhez de '+fmtNum(c.pa)+'% para '+fmtNum(c.pm)+'%, bezerro desmamado com '+fmtNum(c.peso)+' kg'+(c.mortPct>0?' e '+fmtNum(c.mortPct)+'% de perdas até a desmama':'')+(c.preco>0?', a '+fmtBRL(c.preco)+'/kg':'')+'. Estimativas, sem garantia de resultado.', 24);
+      indicadores([
+        d.cab>0 ? {l:'Bezerros a mais', v:'+'+fmtNum(Math.round(c.bezMais)), s:'de '+fmtNum(Math.round(c.desmAtual))+' para '+fmtNum(Math.round(c.desmMeta))+' desmamados'} : {l:'Bezerros a mais', v:'—', s:'informe as cabeças'},
+        {l:'Kg bezerro por vaca', v:fmtNum(Math.round(c.kgVacaMeta))+' kg', s:'hoje '+fmtNum(Math.round(c.kgVacaAtual))+' kg; Brasil ~100 kg'},
+        c.receitaMais!=null ? {l:'Receita a mais', v:fmtBRL(c.receitaMais), s:'saldo '+fmtBRL(c.saldo)}
+          : (c.receitaMaisVaca!=null ? {l:'Receita a mais por vaca', v:fmtBRL(c.receitaMaisVaca), s:'suplemento '+fmtBRL(d.custoCab)} : {l:'Receita a mais', v:'—', s:'informe o preço do bezerro'}),
+        c.prenhezEquilibrio!=null ? {l:'Paga o suplemento', v:pctTxt(c.prenhezEquilibrio), s:'de prenhez (hoje '+pctTxt(c.pa)+')'} : {l:'Paga o suplemento', v:'—', s:'informe o preço do bezerro'}
+      ], 2);
+      if(c.prenhezEquilibrio!=null) paragrafo('O suplemento se paga se a prenhez subir de '+pctTxt(c.pa)+' para '+pctTxt(c.prenhezEquilibrio)+(d.cab>0 && c.bezPagam!=null ? ' ('+(c.bezPagam<1 ? 'menos de 1 bezerro' : 'cerca de '+textoBezerros(c.bezPagam))+' a mais no lote)' : '')+'. Acima disso, é lucro.', 8.2, INK, 'bold');
+      paragrafo('Referências: prenhez média no Brasil de 65–70% e meta de 80% (Embrapa); peso à desmama médio perto de 180 kg, ideal com 50% ou mais do peso da vaca; as melhores fazendas produzem 160–200 kg de bezerro por vaca exposta. O resultado depende também de sanidade, manejo reprodutivo, genética e oferta de pasto. Estimativa, sem garantia de resultado.', 7.4);
+    }
+
     secao('Suplementação', 'Consumo médio de '+fmtG(d.gDiaMedio)+' por cabeça/dia (matéria natural), fase única de '+d.dias+' dias.');
     const linhasS = d.prods.map(p=>({c:[
       p.nome,
@@ -4090,6 +4328,12 @@ async function desenharPropostaPdf(doc, cli, r, termLabel){
   }
 }
 
+function textoPrecoFinalItem(it){
+  const fin = it.linha==='nutricao' ? fmtBRL(it.precoFinal) : precoUnitTxt(it.p, it.precoFinal);
+  if(it.precoFinalAlvo != null && !it.precoFinalFechado) return 'O frete já passa desse valor — confira o preço';
+  const base = it.precoFinalFechado ? '✓ fechado em ' + fin : 'hoje: ' + fin;
+  return base + (it.freteUnit > 0 ? ' (produto ' + (it.linha==='nutricao' ? fmtBRL(it.precoNeg) : precoUnitTxt(it.p, it.precoNeg)) + ' + frete)' : '');
+}
 function renderDescontoExtra(rebuild){
   if(rebuild===undefined) rebuild = true;
   descExtraCheck.checked = state.descExtraAtivo;
@@ -4105,7 +4349,7 @@ function renderDescontoExtra(rebuild){
     if(!r.items.length){
       tb.innerHTML = '<tr><td style="padding:8px;color:var(--ink-soft);">Adicione produtos na aba Orçamento para definir o desconto de cada um.</td></tr>';
     } else {
-      let h = '<tr><th>Produto</th><th>Qtd</th><th>Desconto extra (%)</th><th>Preço combinado</th><th>Preço final</th></tr>';
+      let h = '<tr><th>Produto</th><th>Qtd</th><th>Desconto extra (%)</th><th>Preço combinado <span style="font-weight:400;">(sem frete)</span></th></tr>';
       r.items.forEach(it=>{
         const cod = String(it.p.cod);
         const un = it.linha==='sementes' ? 'R$/kg' : (it.linha==='medicamentos' ? 'R$/frasco' : 'R$/saco');
@@ -4116,7 +4360,14 @@ function renderDescontoExtra(rebuild){
           <td>${Number(it.qty)}</td>
           <td><input type="number" min="0" max="30" step="0.5" inputmode="decimal" style="width:64px;" value="${ext}" oninput="setDescExtraItem(${jsArg(cod)}, this.value)"></td>
           <td><input type="text" inputmode="decimal" autocomplete="off" style="width:84px;" placeholder="${un}" value="${temComb ? esc(numeroTxtBR(state.precoComb[cod])) : ''}" onchange="setPrecoComb(${jsArg(cod)}, this.value)"></td>
-          <td id="descExtraPreco_${esc(cod)}">${it.linha==='nutricao' ? fmtBRL(it.precoNeg) : esc(precoUnitTxt(it.p, it.precoNeg))}</td>
+        </tr>
+        <tr class="pf-row"><td colspan="4" style="padding-top:0;border-top:none;">${(()=>{
+            const temPF = Object.prototype.hasOwnProperty.call(state.precoFinal||{}, cod);
+            const atual = it.linha==='sementes' ? it.precoFinal/it.p.peso : it.precoFinal;
+            return `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-size:12.5px;font-weight:700;">Fechar no preço final (com frete):</span><input type="text" inputmode="decimal" autocomplete="off" class="pf-input" style="width:84px;${temPF?'font-weight:800;border-color:var(--brand);':''}" placeholder="${esc(numeroTxtBR(atual))}" value="${temPF ? esc(numeroTxtBR(state.precoFinal[cod])) : ''}" onchange="setPrecoFinal(${jsArg(cod)}, this.value)">
+              <button type="button" class="btn btn-ghost btn-sm" style="padding:4px 8px;" title="Tirar os centavos" onclick="arredondarPrecoFinal(${jsArg(cod)})">↓ ${it.linha==='sementes' ? '0,10' : 'R$'}</button></div>
+              <div id="descExtraPreco_${esc(cod)}" style="font-size:12px;color:var(--ink-soft);margin-top:2px;">${esc(textoPrecoFinalItem(it))}</div>`;
+          })()}</td>
         </tr>`;
       });
       tb.innerHTML = h;
@@ -4124,7 +4375,7 @@ function renderDescontoExtra(rebuild){
   } else {
     r.items.forEach(it=>{
       const el = document.getElementById('descExtraPreco_'+String(it.p.cod));
-      if(el) el.textContent = it.linha==='nutricao' ? fmtBRL(it.precoNeg) : precoUnitTxt(it.p, it.precoNeg);
+      if(el) el.textContent = textoPrecoFinalItem(it);
     });
   }
 
@@ -4343,11 +4594,47 @@ function freteUnitPorItem(it, totalNegociado){
   return 0;
 }
 
+// Preço final fechado com o cliente (já com o frete embutido): o app acha o valor do produto
+// que, somado ao frete, dá exatamente esse preço — e a comissão e o total saem em cima dele.
+// Sementes: R$ por kg; demais: R$ por saco ou frasco.
+function precoFinalAlvos(){
+  if(!state.descExtraAtivo) return null;
+  const out = {};
+  Object.entries(state.precoFinal||{}).forEach(([cod,v])=>{ v = Number(v); if(isFinite(v) && v>0 && state.cart.some(c=>String(c.cod)===String(cod))) out[cod] = v; });
+  return Object.keys(out).length ? out : null;
+}
 function calcOrcamento(){
+  const alvos = precoFinalAlvos();
+  if(!alvos) return calcOrcamentoBase(null);
+  const over = {};
+  Object.keys(alvos).forEach(cod=>{ const p = findProduct(cod); over[cod] = alvos[cod]; if(p && p.linha==='sementes') over[cod] = alvos[cod]; });
+  let r = null;
+  for(let i=0; i<8; i++){
+    r = calcOrcamentoBase(over);
+    let ok = true;
+    r.items.forEach(it=>{
+      const cod = String(it.p.cod), T = alvos[cod];
+      if(T == null || over[cod] == null) return;
+      const alvoUnit = it.linha==='sementes' ? T*it.p.peso : T;
+      const neg = alvoUnit - it.freteUnit;
+      if(!(neg > 0)){ delete over[cod]; ok = false; return; }
+      const novo = it.linha==='sementes' ? neg/it.p.peso : neg;
+      if(Math.abs(it.precoFinal - alvoUnit) > 0.00005) ok = false;
+      over[cod] = novo;
+    });
+    if(ok) break;
+  }
+  r.items.forEach(it=>{
+    const cod = String(it.p.cod);
+    if(alvos[cod] != null){ it.precoFinalAlvo = alvos[cod]; it.precoFinalFechado = over[cod] != null; }
+  });
+  return r;
+}
+function calcOrcamentoBase(combOver){
   const d = DESCONTOS[state.descIdx];
   const negAtiva = !!state.descExtraAtivo;
   const extraDe = cod => negAtiva ? Math.min(30, Math.max(0, Number((state.descExtraMap||{})[cod])||0)) : 0;
-  const combDe = cod => { if(!negAtiva) return null; const v = Number((state.precoComb||{})[cod]); return isFinite(v) && v > 0 ? v : null; };
+  const combDe = cod => { if(!negAtiva) return null; if(combOver && combOver[cod] != null) return combOver[cod]; const v = Number((state.precoComb||{})[cod]); return isFinite(v) && v > 0 ? v : null; };
   // Os dois descontos são SEPARADOS (aplicados em sequência), não somados:
   // valor negociado = preço x (1 - desconto tabela) x (1 - desconto extra)
   // Nas sementes Revenda entra ainda o desconto por volume (não mexe na comissão).
@@ -4473,7 +4760,7 @@ function calcOrcamento(){
     comissaoValor, desconto:d, descExtraPct, totalSacos, pesoTotalKg,
     retirada: state.freteModo === 'retira',
     linhas, temOutras, comissaoPctEfetivo, kgSementes,
-    negociacao: {ativa: negAtiva, temPrecoComb: items.some(it=>it.combinado),
+    negociacao: {ativa: negAtiva, temPrecoComb: items.some(it=>it.combinado), temPrecoFinal: !!combOver,
       temComissaoComb: Object.values(linhas).some(L=>L.comissaoCombinada),
       aprovadoPor: String(state.negAprovadoPor||'').trim(), obs: String(state.negObs||'').trim()}
   };
@@ -4616,6 +4903,7 @@ document.getElementById('btnLimparTudo').addEventListener('click', ()=>{
     state.descExtraMap = {};
     state.linhas = {};
     state.precoComb = {};
+    state.precoFinal = {};
     state.comissaoComb = {};
     state.negAprovadoPor = '';
     state.negObs = '';
@@ -4722,6 +5010,11 @@ function quoteText(){
         if(L.cab>0) lines.push(`• Lote: ${fmtBRL(L.custoLote)} — ${fmtNum(L.sacosLote)} sacos`);
         if(L.custoArroba) lines.push(`• Suplemento por @ produzida: ${fmtBRL(L.custoArroba)} (estimativa)`);
         if(L.margemCab!==undefined) lines.push(`• Margem estimada: ${fmtBRL(L.margemCab)} por cabeça${L.margemLote!=null?' — '+fmtBRL(L.margemLote)+' no lote':''} (@ a ${fmtBRL(L.precoArroba)}; ROI de ${L.roiPct!=null?fmtNum(Math.round(L.roiPct))+'%':'—'}; estimativa)`);
+        if(L.cria && !L.cria.criaErro && L.cria.ganhoOk){ const c = L.cria;
+          lines.push(`• Cria: prenhez de ${fmtNum(c.pa)}% para ${fmtNum(c.pm)}%${L.cab>0?' = cerca de '+textoBezerros(c.bezMais)+' a mais desmamados':''} — ${fmtNum(Math.round(c.kgVacaMeta))} kg de bezerro por vaca (estimativa)`);
+          if(c.receitaMais!=null) lines.push(`• Receita a mais: ${fmtBRL(c.receitaMais)} — saldo de ${fmtBRL(c.saldo)} depois de pagar o suplemento`);
+          if(c.prenhezEquilibrio!=null) lines.push(`• O suplemento se paga se a prenhez subir de ${pctTxt(c.pa)} para ${pctTxt(c.prenhezEquilibrio)}. Acima disso, é lucro.`);
+        }
         if(L.margemExtraCab!==undefined) lines.push(`• Margem só do ganho adicional (GMD ${fmtNum(L.gmd)} contra ${fmtNum(L.gmdBase)}): ${fmtBRL(L.margemExtraCab)} por cabeça (ROI de ${L.roiExtraPct!=null?fmtNum(Math.round(L.roiExtraPct))+'%':'—'}; estimativa)`);
       });
       if(pr.multi && pr.temTotais) lines.push(`*Total dos lotes: ${fmtBRL(pr.custoTotal)} — ${fmtNum(pr.sacosTotal)} sacos*`);
@@ -4819,7 +5112,7 @@ document.getElementById('btnSalvar').addEventListener('click', ()=>{
     cliente: cli,
     term: state.term,
     itens: r.items.map(it=>Object.assign({nome:it.p.nome, cod:it.p.cod, qty:it.qty, precoFinal:it.precoFinal, subFinal:it.subFinal, peso:it.p.peso},
-      it.linha!=='nutricao' ? {linha:it.linha, tipo:it.p.tipo} : {}, it.inseticida ? {inseticida:true} : {}, it.combinado ? {precoComb:it.precoComb} : {})),
+      it.linha!=='nutricao' ? {linha:it.linha, tipo:it.p.tipo} : {}, it.inseticida ? {inseticida:true} : {}, it.combinado ? {precoComb:it.precoComb} : {}, it.precoFinalFechado ? {precoFechado:it.precoFinalAlvo} : {})),
     desconto: r.desconto,
     descExtraPct: r.descExtraPct,
     descExtraMap: Object.fromEntries(r.items.filter(it=>it.descExtra>0).map(it=>[it.p.cod, it.descExtra])),
@@ -4841,6 +5134,7 @@ document.getElementById('btnSalvar').addEventListener('click', ()=>{
         comissaoPct:L.comissaoPct, comissaoCombinada:L.comissaoCombinada, valor:L.subNeg, comissao:L.comissao, kg:L.kg, codigos:L.codigos})),
       pesoSementesKg: r.kgSementes,
       precoComb: r.negociacao.temPrecoComb ? limparMapaNum(state.precoComb) : {},
+      precoFinal: r.negociacao.temPrecoFinal ? limparMapaNum(state.precoFinal) : {},
       comissaoComb: r.negociacao.temComissaoComb ? limparMapaNum(state.comissaoComb, 30) : {},
       negAprovadoPor: r.negociacao.aprovadoPor, negObs: r.negociacao.obs
     } : {}),
@@ -4900,6 +5194,216 @@ function setHistStatus(id, novoStatus){
   renderHistorico();
   renderDesempenho();
   renderCopiloto();
+  if(novoStatus === 'aprovado' && !h.recompra && recompraItensDe(h).length) abrirRecompra(id);
+}
+/* ---------- Recompra: quando o suplemento do cliente deve acabar ----------
+   Duração = sacos × peso do saco ÷ (cabeças × consumo por cabeça/dia).
+   O aviso aparece 15 dias antes de acabar (Histórico → Para retornar hoje, e no card inicial). */
+const RECOMPRA_ANTECEDENCIA = 15;
+let recompraCtx = null;
+function recompraItensDe(h){
+  return (h.itens||[]).filter(it=>!it.linha && Number(it.qty)>0 && Number(it.peso)>0);
+}
+function isoDeData(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function recompraSugestao(h, it){
+  // Usa o protocolo / custo por animal guardados no orçamento; senão, o consumo da tabela
+  const L = h.custoAnimal && h.custoAnimal.linhas && h.custoAnimal.linhas[it.cod];
+  const P = h.protocolo;
+  if(L && L.incluir!==false && Number(L.consumo)>0){
+    const c = Number(L.consumo), ref = Number(L.ref)||450;
+    const gPv = pv => L.modo==='pv' ? c*pv/100 : (L.modo==='ref' ? c*pv/ref : c);
+    if(P && P.incluir && Array.isArray(P.lotes)){
+      const n = P.lotes.length; let cab = 0, gTot = 0;
+      P.lotes.forEach(l=>{
+        const sel = (l.prod===null || l.prod===undefined) ? n===1 : l.prod.includes(it.cod);
+        const k = Math.round(Number(l.cab)||0), pv0 = Number(l.pvIni)||0;
+        if(!sel || k<=0 || (L.modo!=='cab' && pv0<=0)) return;
+        const pvMed = pv0 + (Number(l.gmd)||0)*(Number(l.dias)||0)/2;
+        cab += k; gTot += k*gPv(pvMed);
+      });
+      if(cab>0 && gTot>0) return {cab, g: Math.round(gTot/cab)};
+    }
+    const k = Math.round(Number(L.cab)||0), pv = Number(L.pv)||0;
+    if(L.modo==='cab') return {cab: k||'', g: Math.round(c)};
+    if(pv>0) return {cab: k||'', g: Math.round(gPv(pv))};
+  }
+  const pc = parseConsumoTexto((findProduct(it.cod)||{}).consumo);
+  if(pc && pc.modo==='cab') return {cab:'', g: Math.round(pc.medio)};
+  return {cab:'', g:''};
+}
+function abrirRecompra(id){
+  const h = state.history.find(x=>x.id===id);
+  if(!h) return;
+  const itens = recompraItensDe(h);
+  if(!itens.length){ toast('Este orçamento não tem suplementos para prever a recompra'); return; }
+  recompraCtx = {id};
+  const salvo = (h.recompra && h.recompra.itens) || [];
+  document.getElementById('recCliente').textContent = `${h.cliente.nome} · fechado em ${dataConclusaoOrcamento(h).toLocaleDateString('pt-BR')}`;
+  document.getElementById('recItens').innerHTML = itens.map(it=>{
+    const s = salvo.find(x=>x.cod===it.cod) || recompraSugestao(h, it);
+    const kg = Number(it.qty)*Number(it.peso);
+    return `<div class="rec-item" data-cod="${esc(it.cod)}" data-kg="${kg}" style="border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px;">
+      <div style="font-weight:700;font-size:13.5px;">${esc(it.nome)} <span style="font-weight:400;color:var(--ink-soft);">· ${fmtNum(it.qty)} sacos (${fmtNum(kg)} kg)</span></div>
+      <div class="grid-2" style="margin-top:4px;">
+        <div><label>Cabeças</label><input type="number" min="0" step="1" inputmode="numeric" class="rec-cab" placeholder="Ex: 100" value="${esc(s.cab===undefined||s.cab===null?'':s.cab)}" oninput="recompraAtualizar()"></div>
+        <div><label>Consumo (g/cab/dia)</label><input type="number" min="0" step="any" inputmode="decimal" class="rec-g" placeholder="Ex: 100" value="${esc(s.g===undefined||s.g===null?'':s.g)}" oninput="recompraAtualizar()"></div>
+      </div>
+      <div class="rec-dur" style="font-size:12.5px;color:var(--ink-soft);margin-top:4px;"></div>
+    </div>`;
+  }).join('');
+  document.getElementById('recRemover').style.display = (h.recompra && h.recompra.fim) ? '' : 'none';
+  document.getElementById('recompraOverlay').style.display = 'flex';
+  recompraAtualizar();
+}
+function recompraLerItens(){
+  return [...document.querySelectorAll('#recItens .rec-item')].map(el=>{
+    const cab = Math.round(Number(el.querySelector('.rec-cab').value)||0);
+    const g = Number(el.querySelector('.rec-g').value)||0, kg = Number(el.dataset.kg)||0;
+    const dias = (cab>0 && g>0) ? Math.floor(kg*1000/(cab*g)) : null;
+    return {el, cod: el.dataset.cod, cab, g, dias};
+  });
+}
+function recompraAtualizar(){
+  if(!recompraCtx) return;
+  const h = state.history.find(x=>x.id===recompraCtx.id); if(!h) return;
+  const base = dataConclusaoOrcamento(h);
+  recompraLerItens().forEach(r=>{
+    const out = r.el.querySelector('.rec-dur');
+    if(r.dias===null){ out.textContent = 'Informe cabeças e consumo para calcular quanto tempo dura.'; return; }
+    const fim = new Date(base); fim.setDate(fim.getDate()+r.dias);
+    out.innerHTML = `Dura cerca de <b>${r.dias} dias</b> — acaba por volta de <b>${fim.toLocaleDateString('pt-BR')}</b>`;
+  });
+}
+function salvarRecompra(){
+  if(!recompraCtx) return;
+  const h = state.history.find(x=>x.id===recompraCtx.id);
+  if(!h){ fecharRecompra(); return; }
+  const itens = recompraLerItens().filter(r=>r.dias!==null);
+  if(!itens.length){ toast('Informe cabeças e consumo de pelo menos um produto'); return; }
+  const base = dataConclusaoOrcamento(h);
+  const fim = new Date(base); fim.setDate(fim.getDate()+Math.min(...itens.map(r=>r.dias)));
+  const aviso = new Date(fim); aviso.setDate(aviso.getDate()-RECOMPRA_ANTECEDENCIA);
+  h.recompra = {
+    itens: itens.map(r=>({cod:r.cod, nome:((h.itens||[]).find(i=>i.cod===r.cod)||{}).nome||r.cod, cab:r.cab, g:r.g, dias:r.dias})),
+    fim: isoDeData(fim), aviso: isoDeData(aviso), criadoEm: new Date().toISOString()
+  };
+  salvarHistoricoLocal();
+  fecharRecompra();
+  renderHistorico(); renderCopiloto();
+  toast('Recompra prevista — aviso em ' + aviso.toLocaleDateString('pt-BR'));
+}
+function removerRecompra(){
+  if(!recompraCtx) return;
+  const h = state.history.find(x=>x.id===recompraCtx.id);
+  if(h){ delete h.recompra; salvarHistoricoLocal(); }
+  fecharRecompra();
+  renderHistorico(); renderCopiloto();
+  toast('Previsão de recompra removida');
+}
+function fecharRecompra(){
+  document.getElementById('recompraOverlay').style.display = 'none';
+  recompraCtx = null;
+}
+function calcularRecompras(){
+  const hoje = hojeISO();
+  return state.history
+    .filter(h=> normStatus(h)==='aprovado' && h.recompra && h.recompra.aviso && !h.recompra.contatoEm)
+    .map(h=>({...h, _vencida: h.recompra.aviso <= hoje}))
+    .sort((a,b)=> a.recompra.aviso.localeCompare(b.recompra.aviso));
+}
+function textoRecompra(h){
+  const r = h.recompra || {};
+  const nomes = (r.itens||[]).map(i=>i.nome).join(', ');
+  return `Olá, ${h.cliente.nome}! Tudo bem? Pelo pedido de ${dataConclusaoOrcamento(h).toLocaleDateString('pt-BR')}${nomes ? ' (' + nomes + ')' : ''}, o suplemento deve acabar por volta de ${fmtDataISO(r.fim)}. Quer que eu já prepare o próximo pedido para não faltar no cocho?`;
+}
+function linkWaCliente(cli, texto){
+  let tel = String((cli && cli.tel) || '').replace(/\D/g,'');
+  if(tel.length===13 && tel.startsWith('55')) tel = tel.slice(2);
+  return tel.length >= 10 ? 'https://wa.me/55' + tel + (texto ? '?text=' + encodeURIComponent(texto) : '') : '';
+}
+function registrarRecompra(id){
+  const h = state.history.find(x=>x.id===id);
+  if(!h || !h.recompra) return;
+  h.recompra.contatoEm = new Date().toISOString();
+  salvarHistoricoLocal();
+  renderHistorico(); renderCopiloto();
+  toast('Recompra marcada como contatada');
+}
+function recompraRefazer(id){
+  const h = state.history.find(x=>x.id===id);
+  if(h && h.recompra){ h.recompra.contatoEm = new Date().toISOString(); salvarHistoricoLocal(); }
+  reabrirComoNovo(id);
+}
+/* ---------- Clientes: quem já comprou e quando volta a comprar ---------- */
+let clientesAberto = false;
+function chaveCliente(c){
+  const tel = String((c && c.tel) || '').replace(/\D/g,'').slice(-9);
+  return tel.length >= 8 ? 't' + tel : 'n' + String((c && c.nome) || '').trim().toLowerCase();
+}
+function calcularClientes(){
+  const mapa = {};
+  state.history.filter(h=> normStatus(h)==='aprovado').forEach(h=>{
+    const k = chaveCliente(h.cliente);
+    const c = mapa[k] || (mapa[k] = {cliente:h.cliente, compras:0, total:0, kg:0, ultima:null, ultimaH:null, proxima:null, proximaH:null});
+    c.compras++; c.total += Number(h.total)||0; c.kg += pesoKgDoOrcamento(h);
+    const d = dataConclusaoOrcamento(h);
+    if(!c.ultima || d > c.ultima){ c.ultima = d; c.ultimaH = h; c.cliente = h.cliente; }
+    if(h.recompra && h.recompra.aviso && !h.recompra.contatoEm && (!c.proxima || h.recompra.aviso < c.proxima)){ c.proxima = h.recompra.aviso; c.proximaH = h; }
+  });
+  return Object.values(mapa).sort((a,b)=>{
+    if(a.proxima && b.proxima) return a.proxima.localeCompare(b.proxima);
+    if(a.proxima) return -1; if(b.proxima) return 1;
+    return b.ultima - a.ultima;
+  });
+}
+function renderClientes(){
+  const box = document.getElementById('histClientes');
+  if(!box) return;
+  const btn = document.getElementById('btnClientes');
+  if(btn) btn.classList.toggle('btn-primary', clientesAberto);
+  if(btn) btn.classList.toggle('btn-ghost', !clientesAberto);
+  if(!clientesAberto){ box.style.display = 'none'; box.innerHTML = ''; return; }
+  box.style.display = '';
+  const lista = calcularClientes();
+  const hoje = hojeISO();
+  let html = `<h3>👥 Clientes e recompras <span style="font-weight:400;color:var(--ink-soft);">(${lista.length})</span></h3>
+    <div style="font-size:12.5px;color:var(--ink-soft);margin-bottom:6px;">Quem já fechou com você (orçamentos <b>Aprovados</b>) e quando deve comprar de novo. A data da recompra é ${RECOMPRA_ANTECEDENCIA} dias antes de o suplemento acabar.</div>`;
+  if(!lista.length){ box.innerHTML = html + '<div class="empty-state">Nenhum orçamento aprovado ainda. Ao marcar um orçamento como Aprovado, o cliente aparece aqui.</div>'; return; }
+  html += `<div class="btn-row" style="margin-bottom:6px;"><button class="btn btn-ghost btn-sm" onclick="exportarClientesCsv()">📊 Exportar clientes (.csv)</button></div>`;
+  html += lista.map(c=>{
+    const hRec = c.proximaH, hUlt = c.ultimaH;
+    const wa = linkWaCliente(c.cliente, hRec ? textoRecompra(hRec) : '');
+    const prox = c.proxima
+      ? `<span class="tag-prazo ${c.proxima<=hoje?'atrasado':''}">🔁 recompra ${fmtDataISO(c.proxima)} · acaba ~${fmtDataISO(hRec.recompra.fim)}</span>`
+      : `<span class="tag-prazo">sem previsão de recompra</span>`;
+    const prods = (hUlt.itens||[]).map(it=>it.nome).slice(0,3).join(', ') + ((hUlt.itens||[]).length>3 ? '…' : '');
+    return `<div class="hist-item">
+      <div class="hi-main"><b>${esc(c.cliente.nome)}</b><div style="margin:2px 0 3px -4px;">${prox}</div>
+        <span style="display:block;">${c.cliente.cidade ? esc(c.cliente.cidade) + ' · ' : ''}${c.compras} compra(s) · ${fmtBRL(c.total)} · ${fmtTon(c.kg)} · última em ${c.ultima.toLocaleDateString('pt-BR')}</span>
+        <span style="display:block;">${esc(prods)}</span></div>
+      ${wa ? `<a class="btn btn-primary btn-sm" href="${esc(wa)}" target="_blank" rel="noopener" ${hRec ? `onclick="registrarRecompra(${Number(hRec.id)})"` : ''}>💬 WhatsApp</a>` : ''}
+      <button class="btn btn-ghost btn-sm" onclick="${hRec ? 'recompraRefazer' : 'reabrirComoNovo'}(${Number((hRec||hUlt).id)})">▶ Novo pedido</button>
+      <button class="btn btn-ghost btn-sm" onclick="abrirRecompra(${Number(hUlt.id)})">🔁 Recompra</button>
+    </div>`;
+  }).join('');
+  box.innerHTML = html;
+}
+function toggleClientes(){ clientesAberto = !clientesAberto; renderClientes(); if(clientesAberto){ const b = document.getElementById('histClientes'); if(b && b.scrollIntoView) b.scrollIntoView({behavior:'smooth', block:'start'}); } }
+function exportarClientesCsv(){
+  const lista = calcularClientes();
+  if(!lista.length){ toast('Nenhum cliente com orçamento aprovado'); return; }
+  const esc2 = v => { let s = (v===null||v===undefined) ? '' : String(v); if(/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n;]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; };
+  const header = ['Cliente','Cidade','Telefone','Compras','Total comprado','Toneladas','Última compra','Produtos da última compra','Recompra (aviso)','Suplemento acaba em'];
+  const rows = lista.map(c=>[
+    c.cliente.nome||'', c.cliente.cidade||'', c.cliente.tel||'', c.compras, fmtBRL(c.total), (c.kg/1000).toFixed(2).replace('.',','),
+    c.ultima.toLocaleDateString('pt-BR'), (c.ultimaH.itens||[]).map(it=>`${it.nome} (x${it.qty})`).join(' | '),
+    c.proxima ? fmtDataISO(c.proxima) : '', c.proximaH ? fmtDataISO(c.proximaH.recompra.fim) : ''
+  ].map(esc2).join(','));
+  const csv = '\ufeff' + header.map(esc2).join(',') + '\n' + rows.join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = `clientes_recompra_${hojeISO()}.csv`; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
 }
 /* ---------- Motivo da perda + retomada ---------- */
 let perdaCtx = null;
@@ -4996,10 +5500,11 @@ function reabrirComoNovo(id){
   state.freteItem = limparFreteItem(h.freteItem);
   state.linhas = limparLinhasCfg(h.linhasCfg);
   state.precoComb = limparMapaNum(h.precoComb);
+  state.precoFinal = limparMapaNum(h.precoFinal);
   state.comissaoComb = limparMapaNum(h.comissaoComb, 30);
   state.negAprovadoPor = typeof h.negAprovadoPor === 'string' ? h.negAprovadoPor : '';
   state.negObs = typeof h.negObs === 'string' ? h.negObs : '';
-  if(Object.keys(state.precoComb).length || Object.keys(state.comissaoComb).length) state.descExtraAtivo = true;
+  if(Object.keys(state.precoComb).length || Object.keys(state.precoFinal).length || Object.keys(state.comissaoComb).length) state.descExtraAtivo = true;
   state.retomadaDe = h.id;
   state.retomadaAntes = {total:h.total||0, itens:Object.fromEntries((h.itens||[]).map(it=>[it.cod,{nome:it.nome,preco:it.precoFinal}])), faltando, dataOrig:h.data, numero:h.numero};
 
@@ -5138,6 +5643,7 @@ function renderHistoricoResumo(){
 function renderHistorico(){
   renderHistoricoResumo();
   renderHistHoje();
+  renderClientes();
   const wrap = document.getElementById('histList');
   if(state.history.length===0){
     wrap.innerHTML = '<div class="empty-state">Nenhum orçamento salvo ainda nesta sessão.</div>';
@@ -5197,7 +5703,7 @@ function renderHistorico(){
     return `
     <div class="hist-item">
       <div class="hi-main">
-        <b>Nº ${esc(codigoTxt)} — ${esc(h.cliente.nome)}</b> ${badge}${quenteBadge}${extraPerda}${extraPrazo}
+        <b>Nº ${esc(codigoTxt)} — ${esc(h.cliente.nome)}</b> ${badge}${quenteBadge}${extraPerda}${extraPrazo}${(status==='aprovado' && h.recompra && h.recompra.fim) ? ` <span class="tag-prazo">🔁 recompra ${fmtDataISO(h.recompra.aviso)}${h.recompra.contatoEm ? ' · ✓ contatado' : ''}</span>` : ''}
         <span>${dt} · ${h.itens.length} item(ns) · ${esc(termLabel)}</span>
       </div>
       <div class="hist-total">${fmtBRL(h.total)}</div>
@@ -5209,6 +5715,7 @@ function renderHistorico(){
       </select>
       <button class="btn ${h.quente?'btn-primary':'btn-ghost'} btn-sm" onclick="toggleQuente(${Number(h.id)})">${h.quente?'🔥 Quente':'☆ Marcar quente'}</button>
       <button class="btn btn-ghost btn-sm" onclick="reabrirComoNovo(${Number(h.id)})" title="Monta um novo orçamento com os mesmos produtos, nos preços de hoje">↻ Refazer</button>
+      ${status==='aprovado' && recompraItensDe(h).length ? `<button class="btn btn-ghost btn-sm" onclick="abrirRecompra(${Number(h.id)})">🔁 Recompra</button>` : ''}
       <button class="btn btn-ghost btn-sm" onclick="toggleHistDetail(${Number(h.id)})">👁️ Detalhes</button>
       ${(['enviado','negociacao'].includes(status) || (status==='perdido' && h.retomarEm)) ? `<button class="btn btn-ghost btn-sm" onclick="lembrarNaAgenda(${Number(h.id)})">📅 Agenda</button>` : ''}
       <button class="btn btn-danger btn-sm" onclick="deleteHist(${Number(h.id)})">Excluir</button>
@@ -5385,6 +5892,7 @@ function renderDesempenho(){
   } else {
     wrapMat.innerHTML = comLink.filter(m=>urlSegura(m.url)).map(m=>`<a class="btn btn-ghost btn-block mb8" href="${esc(urlSegura(m.url))}" target="_blank" rel="noopener">📄 ${esc(m.nome)}</a>`).join('');
   }
+  renderCardsMateriais();
 }
 
 document.getElementById('btnExport').addEventListener('click', ()=>{
@@ -5403,7 +5911,7 @@ document.getElementById('btnExportCsv').addEventListener('click', ()=>{
     if(/^[=+\-@\t\r]/.test(s)) s = "'" + s;   // texto não vira fórmula no Excel
     return /[",\n;]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s;
   };
-  const header = ['Data','Cliente','Cidade','Vendedor','Status','Condição de pagamento','Qtd itens','Produtos','Desconto efetivo %','Comissão %','Total produto (sem frete)','Frete','Total cliente','Ciclo da venda','Motivo da perda','Retomar em'];
+  const header = ['Data','Cliente','Cidade','Vendedor','Status','Condição de pagamento','Qtd itens','Produtos','Desconto efetivo %','Comissão %','Total produto (sem frete)','Frete','Total cliente','Ciclo da venda','Motivo da perda','Retomar em','Recompra (aviso)','Suplemento acaba em'];
   const rows = state.history.map(h=>{
     const dt = new Date(h.data).toLocaleString('pt-BR');
     const termLabel = Array.isArray(h.linhasResumo) && h.linhasResumo.length
@@ -5427,6 +5935,8 @@ document.getElementById('btnExportCsv').addEventListener('click', ()=>{
       (h.ciclo && CICLOS[h.ciclo]) ? CICLOS[h.ciclo].label.split(' — ')[0] : '',
       normStatus(h)==='perdido' ? rotuloMotivo(h.motivoPerda) : '',
       h.retomarEm ? fmtDataISO(h.retomarEm) : '',
+      (h.recompra && h.recompra.aviso) ? fmtDataISO(h.recompra.aviso) : '',
+      (h.recompra && h.recompra.fim) ? fmtDataISO(h.recompra.fim) : '',
     ].map(csvEscape).join(',');
   });
   const csv = '﻿' + header.map(csvEscape).join(',') + '\n' + rows.join('\n');
@@ -6030,7 +6540,7 @@ function salvarRascunho(){
       freteModo: state.freteModo, freteValor: state.freteValor, freteItem: state.freteItem, freteCidade: state.freteCidade,
       freteFaixaAuto: state.freteFaixaAuto, freteFaixaKey: state.freteFaixaKey,
       descExtraAtivo: state.descExtraAtivo, descExtraPct: state.descExtraPct, descExtraMap: state.descExtraMap,
-      linhas: state.linhas, precoComb: state.precoComb, comissaoComb: state.comissaoComb,
+      linhas: state.linhas, precoComb: state.precoComb, precoFinal: state.precoFinal, comissaoComb: state.comissaoComb,
       negAprovadoPor: state.negAprovadoPor, negObs: state.negObs, catLinha: state.catLinha,
       custoAnimal: state.custoAnimal, protocolo: state.protocolo, incluirConsumo: state.incluirConsumo,
       codigoAtual: state.codigoAtual, retomadaDe: state.retomadaDe || null, retomadaAntes: state.retomadaAntes || null,
@@ -6071,6 +6581,7 @@ function restaurarRascunho(){
   state.descExtraMap = (d.descExtraMap && typeof d.descExtraMap === 'object') ? Object.assign({}, d.descExtraMap) : {};
   state.linhas = limparLinhasCfg(d.linhas);
   state.precoComb = limparMapaNum(d.precoComb);
+  state.precoFinal = limparMapaNum(d.precoFinal);
   state.comissaoComb = limparMapaNum(d.comissaoComb, 30);
   state.negAprovadoPor = typeof d.negAprovadoPor === 'string' ? d.negAprovadoPor : '';
   state.negObs = typeof d.negObs === 'string' ? d.negObs : '';
