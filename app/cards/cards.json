@@ -1,0 +1,406 @@
+{
+ "versao": "2026-12-09",
+ "titulo": "Cards dos produtos — Nutrição (níveis de garantia)",
+ "cards": [
+  {
+   "nome": "Fós 15 S",
+   "cat": "Corte — Prontos para uso (Fós)",
+   "arquivo": "fos-15-s.jpg"
+  },
+  {
+   "nome": "Fós 20 RO",
+   "cat": "Corte — Prontos para uso (Fós)",
+   "arquivo": "fos-20-ro.jpg"
+  },
+  {
+   "nome": "Fós 20 S",
+   "cat": "Corte — Prontos para uso (Fós)",
+   "arquivo": "fos-20-s.jpg"
+  },
+  {
+   "nome": "Fós 80 S",
+   "cat": "Corte — Prontos para uso (Fós)",
+   "arquivo": "fos-80-s.jpg"
+  },
+  {
+   "nome": "Fós Boi",
+   "cat": "Corte — Prontos para uso (Fós)",
+   "arquivo": "fos-boi.jpg"
+  },
+  {
+   "nome": "Fós Engorda S",
+   "cat": "Corte — Prontos para uso (Fós)",
+   "arquivo": "fos-engorda-s.jpg"
+  },
+  {
+   "nome": "Fós Recria",
+   "cat": "Corte — Prontos para uso (Fós)",
+   "arquivo": "fos-recria.jpg"
+  },
+  {
+   "nome": "Fós Reprodução",
+   "cat": "Corte — Prontos para uso (Fós)",
+   "arquivo": "fos-reproducao.jpg"
+  },
+  {
+   "nome": "Fós Reprodução Embryo",
+   "cat": "Corte — Prontos para uso (Fós)",
+   "arquivo": "fos-reproducao-embryo.jpg"
+  },
+  {
+   "nome": "Fós 160 S",
+   "cat": "Corte — Concentrados",
+   "arquivo": "fos-160-s.jpg"
+  },
+  {
+   "nome": "Fós 30 S",
+   "cat": "Corte — Concentrados",
+   "arquivo": "fos-30-s.jpg"
+  },
+  {
+   "nome": "Fós 40 S",
+   "cat": "Corte — Concentrados",
+   "arquivo": "fos-40-s.jpg"
+  },
+  {
+   "nome": "Top Line Boi",
+   "cat": "Corte — Top Line (águas)",
+   "arquivo": "top-line-boi.jpg"
+  },
+  {
+   "nome": "Top Line Cria",
+   "cat": "Corte — Top Line (águas)",
+   "arquivo": "top-line-cria.jpg"
+  },
+  {
+   "nome": "Top Line Primípara",
+   "cat": "Corte — Top Line (águas)",
+   "arquivo": "top-line-primipara.jpg"
+  },
+  {
+   "nome": "Top Line Recria",
+   "cat": "Corte — Top Line (águas)",
+   "arquivo": "top-line-recria.jpg"
+  },
+  {
+   "nome": "Top Line Taurus",
+   "cat": "Corte — Top Line (águas)",
+   "arquivo": "top-line-taurus.jpg"
+  },
+  {
+   "nome": "Phós Verão Acabamento",
+   "cat": "Corte — Phós Verão (águas)",
+   "arquivo": "phos-verao-acabamento.jpg"
+  },
+  {
+   "nome": "Phós Verão Boi Águas",
+   "cat": "Corte — Phós Verão (águas)",
+   "arquivo": "phos-verao-boi-aguas.jpg"
+  },
+  {
+   "nome": "Phós Verão Cria Águas",
+   "cat": "Corte — Phós Verão (águas)",
+   "arquivo": "phos-verao-cria-aguas.jpg"
+  },
+  {
+   "nome": "Phós Verão Desmama",
+   "cat": "Corte — Phós Verão (águas)",
+   "arquivo": "phos-verao-desmama.jpg"
+  },
+  {
+   "nome": "Phós Verão MT",
+   "cat": "Corte — Phós Verão (águas)",
+   "arquivo": "phos-verao-mt.jpg"
+  },
+  {
+   "nome": "Phós Verão Recria Águas",
+   "cat": "Corte — Phós Verão (águas)",
+   "arquivo": "phos-verao-recria-aguas.jpg"
+  },
+  {
+   "nome": "Phós Boi Prime Águas",
+   "cat": "Corte — Phós Prime (águas)",
+   "arquivo": "phos-boi-prime-aguas.jpg"
+  },
+  {
+   "nome": "Phós Cria Prime Águas",
+   "cat": "Corte — Phós Prime (águas)",
+   "arquivo": "phos-cria-prime-aguas.jpg"
+  },
+  {
+   "nome": "Phós Recria Prime Águas",
+   "cat": "Corte — Phós Prime (águas)",
+   "arquivo": "phos-recria-prime-aguas.jpg"
+  },
+  {
+   "nome": "Winter Fós Boi Seca",
+   "cat": "Corte — Proteinados de seca",
+   "arquivo": "winter-fos-boi-seca.jpg"
+  },
+  {
+   "nome": "Winter Fós Cria Seca",
+   "cat": "Corte — Proteinados de seca",
+   "arquivo": "winter-fos-cria-seca.jpg"
+  },
+  {
+   "nome": "Winter Fós Gold Seca",
+   "cat": "Corte — Proteinados de seca",
+   "arquivo": "winter-fos-gold-seca.jpg"
+  },
+  {
+   "nome": "Winter Fós MT Seca",
+   "cat": "Corte — Proteinados de seca",
+   "arquivo": "winter-fos-mt-seca.jpg"
+  },
+  {
+   "nome": "Winter Fós Nordeste Seca",
+   "cat": "Corte — Proteinados de seca",
+   "arquivo": "winter-fos-nordeste-seca.jpg"
+  },
+  {
+   "nome": "Winter Fós Recria Seca",
+   "cat": "Corte — Proteinados de seca",
+   "arquivo": "winter-fos-recria-seca.jpg"
+  },
+  {
+   "nome": "Fós Seca Transição Boi",
+   "cat": "Corte — Transição",
+   "arquivo": "fos-seca-transicao-boi.jpg"
+  },
+  {
+   "nome": "Fós Seca Transição Cria",
+   "cat": "Corte — Transição",
+   "arquivo": "fos-seca-transicao-cria.jpg"
+  },
+  {
+   "nome": "Fós Seca Transição Recria",
+   "cat": "Corte — Transição",
+   "arquivo": "fos-seca-transicao-recria.jpg"
+  },
+  {
+   "nome": "Fós Prime",
+   "cat": "Corte — Semi-confinamento",
+   "arquivo": "fos-prime.jpg"
+  },
+  {
+   "nome": "Fós Prime Acabamento",
+   "cat": "Corte — Semi-confinamento",
+   "arquivo": "fos-prime-acabamento.jpg"
+  },
+  {
+   "nome": "Winter Fós Master",
+   "cat": "Corte — Semi-confinamento",
+   "arquivo": "winter-fos-master.jpg"
+  },
+  {
+   "nome": "Winter Fós Master 40",
+   "cat": "Corte — Semi-confinamento",
+   "arquivo": "winter-fos-master-40.jpg"
+  },
+  {
+   "nome": "Matsuda Núcleo Proteico",
+   "cat": "Corte — Núcleos para confinamento",
+   "arquivo": "matsuda-nucleo-proteico.jpg"
+  },
+  {
+   "nome": "Top Beef Núcleo Na",
+   "cat": "Corte — Núcleos para confinamento",
+   "arquivo": "top-beef-nucleo-na.jpg"
+  },
+  {
+   "nome": "Top Beef Núcleo Tamponado Na",
+   "cat": "Corte — Núcleos para confinamento",
+   "arquivo": "top-beef-nucleo-tamponado-na.jpg"
+  },
+  {
+   "nome": "Amiréia",
+   "cat": "Corte — Ureia e Amiréia",
+   "arquivo": "amireia.jpg"
+  },
+  {
+   "nome": "Uréia 15%",
+   "cat": "Corte — Ureia e Amiréia",
+   "arquivo": "ureia-15.jpg"
+  },
+  {
+   "nome": "Uréia 20%",
+   "cat": "Corte — Ureia e Amiréia",
+   "arquivo": "ureia-20.jpg"
+  },
+  {
+   "nome": "Top Bezerro",
+   "cat": "Corte — Creep-feeding (Top Bezerro)",
+   "arquivo": "top-bezerro.jpg"
+  },
+  {
+   "nome": "Top Bezerro Desmama",
+   "cat": "Corte — Creep-feeding (Top Bezerro)",
+   "arquivo": "top-bezerro-desmama.jpg"
+  },
+  {
+   "nome": "Top Bezerro Precoce",
+   "cat": "Corte — Creep-feeding (Top Bezerro)",
+   "arquivo": "top-bezerro-precoce.jpg"
+  },
+  {
+   "nome": "Vitta Touro",
+   "cat": "Corte — Rações mineralizadas",
+   "arquivo": "vitta-touro.jpg"
+  },
+  {
+   "nome": "Fós Leite",
+   "cat": "Leite",
+   "arquivo": "fos-leite.jpg"
+  },
+  {
+   "nome": "Lac Gold Na",
+   "cat": "Leite",
+   "arquivo": "lac-gold-na.jpg"
+  },
+  {
+   "nome": "Lac Parto Na",
+   "cat": "Leite",
+   "arquivo": "lac-parto-na.jpg"
+  },
+  {
+   "nome": "Lac Rúmen Na",
+   "cat": "Leite",
+   "arquivo": "lac-rumen-na.jpg"
+  },
+  {
+   "nome": "Top Milk Bezerra",
+   "cat": "Leite",
+   "arquivo": "top-milk-bezerra.jpg"
+  },
+  {
+   "nome": "Top Milk Inicial",
+   "cat": "Leite",
+   "arquivo": "top-milk-inicial.jpg"
+  },
+  {
+   "nome": "Top Milk Novilha",
+   "cat": "Leite",
+   "arquivo": "top-milk-novilha.jpg"
+  },
+  {
+   "nome": "Top Milk Núcleo Bezerra Na",
+   "cat": "Leite",
+   "arquivo": "top-milk-nucleo-bezerra-na.jpg"
+  },
+  {
+   "nome": "Top Milk Núcleo Buffer ASC Na",
+   "cat": "Leite",
+   "arquivo": "top-milk-nucleo-buffer-asc-na.jpg"
+  },
+  {
+   "nome": "Top Milk Núcleo Na",
+   "cat": "Leite",
+   "arquivo": "top-milk-nucleo-na.jpg"
+  },
+  {
+   "nome": "Top Milk Núcleo Proteico Na",
+   "cat": "Leite",
+   "arquivo": "top-milk-nucleo-proteico-na.jpg"
+  },
+  {
+   "nome": "Top Milk Núcleo Tamponado Na",
+   "cat": "Leite",
+   "arquivo": "top-milk-nucleo-tamponado-na.jpg"
+  },
+  {
+   "nome": "Top Milk P",
+   "cat": "Leite",
+   "arquivo": "top-milk-p.jpg"
+  },
+  {
+   "nome": "Top Milk Vitaminado",
+   "cat": "Leite",
+   "arquivo": "top-milk-vitaminado.jpg"
+  },
+  {
+   "nome": "Winter Fós Leite Vaca",
+   "cat": "Leite",
+   "arquivo": "winter-fos-leite-vaca.jpg"
+  },
+  {
+   "nome": "Top Farm",
+   "cat": "Top Farm (núcleos)",
+   "arquivo": "top-farm.jpg"
+  },
+  {
+   "nome": "Top Farm Pré-Rúmen",
+   "cat": "Top Farm (núcleos)",
+   "arquivo": "top-farm-pre-rumen.jpg"
+  },
+  {
+   "nome": "Top Farm Rúmen",
+   "cat": "Top Farm (núcleos)",
+   "arquivo": "top-farm-rumen.jpg"
+  },
+  {
+   "nome": "Equifós",
+   "cat": "Equinos",
+   "arquivo": "equifos.jpg"
+  },
+  {
+   "nome": "Equifós P",
+   "cat": "Equinos",
+   "arquivo": "equifos-p.jpg"
+  },
+  {
+   "nome": "Top Line Equino Tropa",
+   "cat": "Equinos",
+   "arquivo": "top-line-equino-tropa.jpg"
+  },
+  {
+   "nome": "Top Line Caprino",
+   "cat": "Ovinos e Caprinos",
+   "arquivo": "top-line-caprino.jpg"
+  },
+  {
+   "nome": "Top Line Ovino",
+   "cat": "Ovinos e Caprinos",
+   "arquivo": "top-line-ovino.jpg"
+  },
+  {
+   "nome": "Vitta Ovino",
+   "cat": "Ovinos e Caprinos",
+   "arquivo": "vitta-ovino.jpg"
+  },
+  {
+   "nome": "Top Búfalo",
+   "cat": "Búfalos",
+   "arquivo": "top-bufalo.jpg"
+  },
+  {
+   "nome": "Fós Pampa Annoni",
+   "cat": "Linha Pampa (Sul)",
+   "arquivo": "fos-pampa-annoni.jpg"
+  },
+  {
+   "nome": "Fós Pampa Nativo Inverno",
+   "cat": "Linha Pampa (Sul)",
+   "arquivo": "fos-pampa-nativo-inverno.jpg"
+  },
+  {
+   "nome": "Fós Pampa Pastagens de Inverno",
+   "cat": "Linha Pampa (Sul)",
+   "arquivo": "fos-pampa-pastagens-de-inverno.jpg"
+  },
+  {
+   "nome": "Fós Pampa Pastagens de Inverno Prime",
+   "cat": "Linha Pampa (Sul)",
+   "arquivo": "fos-pampa-pastagens-de-inverno-prime.jpg"
+  },
+  {
+   "nome": "Fós Pampa Terneiro Precoce",
+   "cat": "Linha Pampa (Sul)",
+   "arquivo": "fos-pampa-terneiro-precoce.jpg"
+  },
+  {
+   "nome": "Pampa Nativo",
+   "cat": "Linha Pampa (Sul)",
+   "arquivo": "pampa-nativo.jpg"
+  }
+ ]
+}
