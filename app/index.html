@@ -1091,10 +1091,12 @@
 <div class="modal-overlay" id="cardOverlay" style="display:none;" onclick="if(event.target===this) fecharCard()">
   <div class="modal-box" style="max-width:420px;padding:12px;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;"><b id="cardTitulo"></b><button type="button" class="btn btn-ghost btn-sm" onclick="fecharCard()">✕</button></div>
-    <img id="cardImg" style="display:block;width:100%;max-height:68vh;object-fit:contain;border-radius:10px;background:#f2f4f7;">
-    <div id="cardErro" class="info-note mt8" style="display:none;">Não foi possível abrir o card (sem internet?).</div>
+    <div style="position:relative;width:100%;max-width:min(100%, calc(68vh * 0.5625));margin:0 auto;aspect-ratio:9/16;border-radius:10px;background:#f2f4f7;overflow:hidden;">
+      <div id="cardMsg" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center;font-size:14px;color:var(--ink-soft);">⏳ Carregando o card...</div>
+      <img id="cardImg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden;">
+    </div>
     <div class="btn-row mt8">
-      <button type="button" class="btn btn-primary" id="cardEnviar" onclick="enviarCards([cardAberto])">📤 Enviar ao cliente</button>
+      <button type="button" class="btn btn-primary" id="cardEnviar" onclick="if(cardAberto) enviarCards([cardAberto])">📤 Enviar ao cliente</button>
       <button type="button" class="btn btn-ghost" onclick="fecharCard()">Fechar</button>
     </div>
   </div>
@@ -1573,7 +1575,7 @@ if('serviceWorker' in navigator){
 /*<<<DATA:BRANDING_START>>>*/
 const BRANDING = {"empresa":"VendaCampo","subtitulo":"Vendas em campo","cor":"#f17909","logo":null,"apiUrl":"https://vendacampo-licenca.onrender.com"};
 /*<<<DATA:BRANDING_END>>>*/
-const APP_VERSION = "2.8.0";
+const APP_VERSION = "2.8.1";
 
 /* =====================================================================
    SESSÃO DO VENDEDOR — login individual conferido no servidor.
@@ -2987,39 +2989,74 @@ function renderCardsMateriais(){
   });
   box.innerHTML = h;
 }
+const cardBlobs = new Map();   // imagens já baixadas nesta sessão (não baixa duas vezes)
+function cardBlob(c){
+  if(cardBlobs.has(c.arquivo)) return Promise.resolve(cardBlobs.get(c.arquivo));
+  const ctl = ('AbortController' in window) ? new AbortController() : null;
+  const t = ctl ? setTimeout(()=>ctl.abort(), 30000) : null;
+  return fetch(cardUrl(c), ctl ? {signal: ctl.signal} : {})
+    .then(r=>{ if(!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
+    .then(b=>{ if(t) clearTimeout(t); if(!b || !b.size) throw new Error('vazio'); cardBlobs.set(c.arquivo, b); return b; })
+    .catch(e=>{ if(t) clearTimeout(t); throw e; });
+}
+let cardImgUrl = null;
 function abrirCard(idx){
   const c = (CARDS||[])[idx]; if(!c) return;
   cardAberto = c;
   document.getElementById('cardTitulo').textContent = c.nome;
-  const img = document.getElementById('cardImg');
-  img.alt = 'Card ' + c.nome;
-  img.onerror = ()=>{ document.getElementById('cardErro').style.display = ''; };
-  document.getElementById('cardErro').style.display = 'none';
-  img.src = cardUrl(c);
+  const img = document.getElementById('cardImg'), msg = document.getElementById('cardMsg');
+  img.style.visibility = 'hidden'; img.removeAttribute('src'); img.alt = 'Card ' + c.nome;
+  msg.innerHTML = '⏳ Carregando o card...'; msg.style.display = '';
+  document.getElementById('cardEnviar').disabled = true;
   document.getElementById('cardOverlay').style.display = 'flex';
+  cardBlob(c).then(b=>{
+    if(cardAberto !== c) return;
+    if(cardImgUrl) URL.revokeObjectURL(cardImgUrl);
+    cardImgUrl = URL.createObjectURL(b);
+    img.onload = ()=>{ if(cardAberto !== c) return; msg.style.display = 'none'; img.style.visibility = 'visible'; document.getElementById('cardEnviar').disabled = false; };
+    img.onerror = ()=>{ msg.innerHTML = 'Não foi possível mostrar o card. <button type="button" class="btn btn-ghost btn-sm" onclick="abrirCard(' + idx + ')">Tentar de novo</button>'; };
+    img.src = cardImgUrl;
+  }).catch(()=>{
+    if(cardAberto !== c) return;
+    msg.innerHTML = 'Sem internet ou sinal fraco: o card não carregou. <button type="button" class="btn btn-ghost btn-sm" onclick="abrirCard(' + idx + ')">Tentar de novo</button>';
+  });
 }
 function verCardProduto(cod){
   const c = cardDoProduto(cod);
   if(!c){ toast('Este produto ainda não tem card'); return; }
   abrirCard(CARDS.indexOf(c));
 }
-function fecharCard(){ document.getElementById('cardOverlay').style.display = 'none'; document.getElementById('cardImg').removeAttribute('src'); cardAberto = null; }
+function fecharCard(){
+  document.getElementById('cardOverlay').style.display = 'none';
+  const img = document.getElementById('cardImg'); img.removeAttribute('src'); img.style.visibility = 'hidden';
+  if(cardImgUrl){ URL.revokeObjectURL(cardImgUrl); cardImgUrl = null; }
+  cardAberto = null;
+}
+function cardArquivo(c, b){ return new File([b], 'Card ' + c.nome.replace(/[\\/:*?"<>|%]/g,'') + '.jpg', {type:'image/jpeg'}); }
 async function enviarCards(lista){
   lista = (lista||[]).filter(Boolean);
   if(!lista.length){ toast('Nenhum produto deste orçamento tem card'); return; }
-  toast(lista.length > 1 ? `Preparando ${lista.length} cards...` : 'Preparando o card...');
+  const prontos = lista.every(c=>cardBlobs.has(c.arquivo));
+  if(!prontos) toast(lista.length > 1 ? `Preparando ${lista.length} cards...` : 'Preparando o card...');
   let arquivos;
-  try{
-    arquivos = await Promise.all(lista.map(async c=>{
-      const r = await fetch(cardUrl(c)); if(!r.ok) throw new Error('HTTP ' + r.status);
-      return new File([await r.blob()], 'Card ' + c.nome.replace(/[\\/:*?"<>|%]/g,'') + '.jpg', {type:'image/jpeg'});
-    }));
-  }catch(e){ toast('Sem internet: não consegui baixar o card agora.'); return; }
+  try{ arquivos = await Promise.all(lista.map(async c=>cardArquivo(c, await cardBlob(c)))); }
+  catch(e){ toast('Sem internet ou sinal fraco: não consegui baixar o card agora. Tente de novo.'); return; }
+  const titulo = lista.length > 1 ? 'Cards dos produtos' : lista[0].nome;
   if(navigator.canShare && navigator.canShare({files: arquivos})){
-    try{ await navigator.share({files: arquivos, title: lista.length > 1 ? 'Cards dos produtos' : lista[0].nome}); return; }
-    catch(e){ if(e && e.name === 'AbortError') return; }
+    try{ await navigator.share({files: arquivos, title: titulo}); return; }
+    catch(e){
+      if(e && e.name === 'AbortError') return;
+      // O celular só deixa compartilhar logo depois do toque; como a imagem demorou a baixar,
+      // ele recusou. Agora ela já está no aparelho: um novo toque envia na hora.
+      if(e && e.name === 'NotAllowedError'){ toast('Card pronto — toque em Enviar de novo'); return; }
+    }
   }
-  // Sem a tela de compartilhar (ex.: computador): baixa as imagens para anexar no WhatsApp
+  if(navigator.share){
+    // Celular que não compartilha imagem: manda o link do card
+    try{ await navigator.share({title: titulo, text: lista.map(c=>c.nome + ': ' + new URL(cardUrl(c), location.href).href).join('\n')}); return; }
+    catch(e){ if(e && e.name === 'AbortError') return; if(e && e.name === 'NotAllowedError'){ toast('Toque em Enviar de novo'); return; } }
+  }
+  // Computador: baixa as imagens para anexar no WhatsApp
   arquivos.forEach(f=>{ const u = URL.createObjectURL(f); const a = document.createElement('a'); a.href = u; a.download = f.name; a.click(); setTimeout(()=>URL.revokeObjectURL(u), 2000); });
   toast(arquivos.length > 1 ? 'Cards baixados — anexe no WhatsApp do cliente' : 'Card baixado — anexe no WhatsApp do cliente');
 }
