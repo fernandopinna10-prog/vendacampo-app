@@ -389,6 +389,62 @@
   .perda-row .pr-bar{height:9px;border-radius:6px;background:#eef0f2;overflow:hidden;}
   .perda-row .pr-bar i{display:block;height:100%;background:var(--brand);border-radius:6px;}
 
+
+  /* ===== 3.0: Histórico e Desempenho ===== */
+  .hist-toolbar{display:flex;flex-direction:column;gap:6px;margin:4px 0 6px;}
+  .hist-toolbar .chip-row{margin:2px 0;}
+  .hist-toolbar .chip{padding:6px 11px;font-size:13px;}
+  .hist-toolbar .chip b{font-weight:800;margin-left:3px;}
+  .hist-ordem{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft);}
+  .hist-ordem label{margin:0;white-space:nowrap;}
+  .hist-ordem select{max-width:240px;padding:6px 8px;font-size:13px;}
+  .hist-grupo{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);margin:16px 2px 6px;display:flex;justify-content:space-between;gap:8px;}
+  .hist-grupo span{font-weight:600;text-transform:none;letter-spacing:0;}
+  .hcard{border:1px solid var(--border);border-left:4px solid var(--hc,#c7ccd4);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#fff;}
+  .hcard .hc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+  .hcard .hc-nome{font-weight:800;font-size:14.5px;line-height:1.25;}
+  .hcard .hc-total{font-weight:800;font-size:15px;color:var(--brand-dark);white-space:nowrap;}
+  .hcard .hc-meta{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+  .hcard .hc-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;}
+  .hcard .hc-tags .tag-prazo{margin-left:0;}
+  .hcard .hc-acoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center;}
+  .hcard .hc-acoes select{padding:6px 8px;border-radius:8px;border:1px solid #d0d3d8;font-size:13px;max-width:170px;}
+  .hcard .hc-mais{display:none;flex-wrap:wrap;gap:6px;margin-top:6px;}
+  .hcard.aberto .hc-mais{display:flex;}
+  .hist-mais{display:block;margin:6px auto 4px;}
+  details.hist-backup summary{cursor:pointer;font-weight:700;font-size:14px;}
+  .des-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;}
+  .des-nav b{font-size:17px;}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  @media (max-width:700px){ .kpis{grid-template-columns:1fr 1fr;} }
+  .kpi{background:#f6f7f9;border-radius:12px;padding:10px 12px;min-width:0;}
+  .kpi .k-l{font-size:11.5px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.03em;}
+  .kpi .k-v{font-size:clamp(15px,4.4vw,20px);font-weight:800;margin-top:2px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .kpi .k-s{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+  .kpi.destaque{background:var(--ok-bg);}
+  .kpi.destaque .k-v{color:var(--ok);}
+  .var-up{color:var(--ok);font-weight:700;}
+  .var-down{color:var(--danger);font-weight:700;}
+  .meta-bar{height:12px;border-radius:8px;background:#eef0f2;overflow:hidden;margin:8px 0 4px;position:relative;}
+  .meta-bar i{display:block;height:100%;background:var(--ok);border-radius:8px;}
+  .meta-bar u{position:absolute;top:0;bottom:0;width:2px;background:#9aa3af;}
+  .barra-lista .bl{margin:8px 0;}
+  .barra-lista .bl-top{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;}
+  .barra-lista .bl-top span:first-child{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .barra-lista .bl-top span:last-child{white-space:nowrap;color:var(--ink-soft);}
+  .barra-lista .bl-bar{height:8px;border-radius:6px;background:#eef0f2;overflow:hidden;margin-top:3px;}
+  .barra-lista .bl-bar i{display:block;height:100%;background:var(--brand);border-radius:6px;}
+  .meses6{display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:8px;}
+  .meses6 .m6{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0;}
+  .meses6 .m6 i{display:block;width:100%;max-width:42px;background:#d9dde3;border-radius:6px 6px 0 0;min-height:2px;}
+  .meses6 .m6.atual i{background:var(--brand);}
+  .meses6 .m6 small{font-size:11px;color:var(--ink-soft);margin-top:4px;}
+  .meses6 .m6 em{font-style:normal;font-size:10.5px;font-weight:700;margin-bottom:3px;white-space:nowrap;}
+  details.des-sec > summary{cursor:pointer;list-style:none;}
+  details.des-sec > summary::-webkit-details-marker{display:none;}
+  details.des-sec > summary h3{display:inline;}
+  details.des-sec > summary::after{content:' ▾';color:var(--ink-soft);}
+  details.des-sec[open] > summary::after{content:' ▴';}
   .hist-detail{
     border:1px solid var(--border);border-top:none;border-radius:0 0 10px 10px;
     padding:10px 14px;margin:-10px 0 10px;background:#fafbfc;font-size:12.5px;
@@ -880,16 +936,6 @@
 
       <div class="card" id="confLinhas" style="display:none;"></div>
 
-      <div class="card" id="previaCard">
-        <h3>📱 O que o cliente vai receber <span style="font-weight:400;color:var(--ink-soft);">(texto do WhatsApp)</span></h3>
-        <textarea id="previaTexto" readonly></textarea>
-        <div class="btn-row mt8">
-          <button type="button" class="btn btn-ghost" id="btnCopiarPrevia">📋 Copiar texto</button>
-          <button type="button" class="btn btn-primary" onclick="document.getElementById('btnWhats').click()">💬 Abrir no WhatsApp</button>
-        </div>
-        <div class="info-note mt8 mb0">O número do orçamento é gerado na hora de enviar ou gerar o PDF.</div>
-      </div>
-
       <div class="card">
         <label for="cicloSelect">Ciclo da venda — define quando o app cobra o retorno</label>
         <select id="cicloSelect"></select>
@@ -899,7 +945,8 @@
       <div class="btn-row">
         <button class="btn btn-primary" id="btnPdf">⬇️ Gerar PDF (cliente)</button>
         <button class="btn btn-ghost" id="btnWhats">💬 Abrir no WhatsApp (cliente)</button>
-        <button class="btn btn-ghost" id="btnCards" type="button" onclick="carregarCards().then(()=>enviarCards(cardsDoOrcamento()))">📄 Enviar cards dos produtos</button>
+        <button class="btn btn-ghost" id="btnCopiarPrevia" type="button">📋 Copiar texto</button>
+        <button class="btn btn-ghost" id="btnCards" type="button" onclick="carregarCards().then(()=>whatsCards(cardsDoOrcamento(), document.getElementById('cliTel').value))">📄 Enviar cards pelo WhatsApp</button>
         <button class="btn btn-ghost" id="btnSalvar">💾 Salvar no histórico</button>
         <button class="btn btn-danger" id="btnLimparTudo">🧹 Limpar orçamento e cadastro</button>
       </div>
@@ -913,104 +960,77 @@
       <div class="card hist-hoje" id="histHoje" style="display:none;"></div>
       <div class="btn-row mt8" style="margin-bottom:8px;"><button class="btn btn-ghost" id="btnClientes" onclick="toggleClientes()">👥 Clientes e recompras</button></div>
       <div class="card hist-hoje" id="histClientes" style="display:none;"></div>
-      <div class="btn-row mt8" style="margin-bottom:16px;">
-        <button class="btn btn-ghost" id="btnExport">⬇️ Exportar backup (.json)</button>
-        <button class="btn btn-ghost" id="btnExportCsv">📊 Exportar planilha (.csv)</button>
-        <button class="btn btn-ghost" id="btnImportTrigger">⬆️ Importar backup</button>
-        <input type="file" id="btnImport" accept=".json" style="display:none;">
-        <button class="btn btn-danger" id="btnLimparHistorico">🗑️ Apagar todo o histórico</button>
-      </div>
-
-      <div class="search-row">
-        <input type="text" id="histSearch" placeholder="Buscar por nº do orçamento ou nome do cliente...">
+      <div class="hist-toolbar">
+        <input type="text" id="histSearch" placeholder="Buscar cliente, nº, cidade ou produto..." autocomplete="off">
+        <div class="chip-row" id="histFiltros"></div>
+        <div class="hist-ordem"><label for="histOrdem">Ordenar:</label>
+          <select id="histOrdem" onchange="histOrdemSel=this.value;histLimite=HIST_PAGINA;renderHistorico()">
+            <option value="recentes">Mais recentes primeiro</option>
+            <option value="antigos">Mais antigos primeiro</option>
+            <option value="valor">Maior valor primeiro</option>
+            <option value="prioridade">Prioridade de retorno</option>
+          </select></div>
       </div>
 
       <div id="histList"><div class="empty-state">Nenhum orçamento salvo ainda nesta sessão.</div></div>
+
+      <details class="card hist-backup mt16">
+        <summary>⚙️ Backup, planilha e importação</summary>
+        <div class="btn-row mt8">
+          <button class="btn btn-ghost" id="btnExport">⬇️ Exportar backup (.json)</button>
+          <button class="btn btn-ghost" id="btnExportCsv">📊 Exportar planilha (.csv)</button>
+          <button class="btn btn-ghost" id="btnImportTrigger">⬆️ Importar backup</button>
+          <input type="file" id="btnImport" accept=".json" style="display:none;">
+          <button class="btn btn-danger" id="btnLimparHistorico">🗑️ Apagar todo o histórico</button>
+        </div>
+        <div class="info-note mt8 mb0">Faça o backup de vez em quando e sempre antes de trocar de celular.</div>
+      </details>
     </div>
 
     <!-- DESEMPENHO -->
     <div class="view" id="view-desempenho">
-      <h1 class="page-title">Meu Desempenho — <span id="desMesLabel">—</span></h1>
-      <p class="page-sub">Resumo do mês, follow-ups pendentes e materiais de apoio para a negociação.</p>
+      <h1 class="page-title">Meu Desempenho</h1>
+      <p class="page-sub">Vendas aprovadas, meta, comissão e onde agir — mês a mês.</p>
 
       <div class="card">
-        <h3>🎯 Minha meta do mês</h3>
-        <div class="grid-2">
-          <div><label>Meta de vendas aprovadas (toneladas)</label><input type="number" id="metaMensalInput" min="0" step="0.5" placeholder="Ex: 50"></div>
-          <div style="display:flex;align-items:flex-end;"><button class="btn btn-primary btn-block" id="metaMensalSalvar">Salvar meta</button></div>
+        <div class="des-nav">
+          <button type="button" class="btn btn-ghost btn-sm" id="desMesAnt" onclick="desMover(-1)" aria-label="Mês anterior">◀</button>
+          <b id="desMesLabel">—</b>
+          <button type="button" class="btn btn-ghost btn-sm" id="desMesProx" onclick="desMover(1)" aria-label="Próximo mês">▶</button>
         </div>
-        <div class="info-note mt8 mb0">Usada no card "O que fazer agora?" da tela inicial (Catálogo), pra mostrar quantas toneladas faltam pra bater a meta. Fica guardada só neste aparelho.</div>
-      </div>
-
-      <div class="card">
-        <h3>Resumo do mês</h3>
-        <div class="grid-3">
-          <div class="card mb0" style="background:#f6f7f9;">
-            <label>Orçamentos enviados</label>
-            <div id="desQtdEnviados" style="font-size:20px;font-weight:800;">0</div>
+        <div class="kpis" id="desKpis"></div>
+        <div id="desMeta" class="mt16"></div>
+        <details class="mt8" id="desMetaEditar">
+          <summary style="cursor:pointer;font-size:13px;color:var(--ink-soft);">🎯 Definir minha meta do mês (toneladas)</summary>
+          <div class="grid-2 mt8">
+            <div><label>Meta de vendas aprovadas (toneladas)</label><input type="number" id="metaMensalInput" min="0" step="0.5" placeholder="Ex: 50"></div>
+            <div style="display:flex;align-items:flex-end;"><button class="btn btn-primary btn-block" id="metaMensalSalvar">Salvar meta</button></div>
           </div>
-          <div class="card mb0" style="background:#f6f7f9;">
-            <label>Valor em negociação</label>
-            <div id="desValorNegociacao" style="font-size:20px;font-weight:800;">R$ 0,00</div>
-          </div>
-          <div class="card mb0" style="background:var(--ok-bg);">
-            <label style="color:var(--ok);">Aprovados</label>
-            <div style="font-size:20px;font-weight:800;color:var(--ok);"><span id="desQtdAprovados">0</span> · <span id="desValorAprovado">R$ 0,00</span></div>
-          </div>
-        </div>
-        <div class="card mb0 mt16" style="background:#f6f7f9;">
-          <label>Taxa de conversão (aprovados ÷ enviados no mês)</label>
-          <div id="desTaxaConversao" style="font-size:20px;font-weight:800;">0%</div>
+        </details>
+        <div class="btn-row mt8">
+          <button type="button" class="btn btn-ghost btn-sm" id="desEnviarResumo" onclick="enviarResumoDesempenho()">📤 Enviar resumo do mês (WhatsApp)</button>
         </div>
       </div>
 
       <div class="card">
-        <h3>Resumo de vendas faturadas</h3>
-        <div class="grid-3">
-          <div class="card mb0" style="background:#f6f7f9;">
-            <label>Hoje</label>
-            <div style="font-size:20px;font-weight:800;"><span id="resHojeQtd">0</span> venda(s)</div>
-            <div style="color:var(--muted);" id="resHojeValor">R$ 0,00</div>
-          </div>
-          <div class="card mb0" style="background:#f6f7f9;">
-            <label>Últimos 7 dias</label>
-            <div style="font-size:20px;font-weight:800;"><span id="resSemanaQtd">0</span> venda(s)</div>
-            <div style="color:var(--muted);" id="resSemanaValor">R$ 0,00</div>
-          </div>
-          <div class="card mb0" style="background:#f6f7f9;">
-            <label>Este mês</label>
-            <div style="font-size:20px;font-weight:800;"><span id="resMesQtd">0</span> venda(s)</div>
-            <div style="color:var(--muted);" id="resMesValor">R$ 0,00</div>
-          </div>
-        </div>
-        <div class="card mb0 mt16" style="background:var(--ok-bg);">
-          <label style="color:var(--ok);">Ticket médio (todos os orçamentos salvos)</label>
-          <div id="resTicketMedio" style="font-size:20px;font-weight:800;color:var(--ok);">R$ 0,00</div>
-        </div>
-        <div class="info-note mt8">Resumo calculado sobre os orçamentos salvos (botão "Salvar no histórico"), guardados automaticamente neste aparelho.</div>
+        <h3>Funil do mês</h3>
+        <p class="page-sub" style="margin-top:-6px;">Orçamentos feitos no mês e em que pé estão hoje.</p>
+        <div class="barra-lista" id="desFunil"></div>
       </div>
 
       <div class="card">
-        <h3>Analytics</h3>
-        <div class="grid-3">
-          <div class="card mb0" style="background:#f6f7f9;">
-            <label>Orçamentos salvos</label>
-            <div id="anQtdOrc" style="font-size:20px;font-weight:800;">0</div>
-          </div>
-          <div class="card mb0" style="background:#f6f7f9;">
-            <label>Taxa de fechamento</label>
-            <div id="anTaxaFechamento" style="font-size:20px;font-weight:800;">0%</div>
-          </div>
-          <div class="card mb0" style="background:#f6f7f9;">
-            <label>Desconto médio</label>
-            <div id="anDescMedio" style="font-size:20px;font-weight:800;">0%</div>
-          </div>
-        </div>
-        <div class="card mb0 mt16" style="background:var(--ok-bg);">
-          <label style="color:var(--ok);">Margem média (comissão sobre vendas fechadas)</label>
-          <div id="anMargemMedia" style="font-size:20px;font-weight:800;color:var(--ok);">—</div>
-        </div>
-        <div class="info-note mt8">O app não cadastra o custo de cada produto, então "margem" aqui é a comissão média (%) sobre os orçamentos marcados como "Fechado". Taxa de fechamento e desconto médio consideram todos os orçamentos salvos.</div>
+        <h3>Vendas aprovadas — últimos 6 meses</h3>
+        <div class="meses6" id="desMeses6"></div>
+      </div>
+
+      <div class="card">
+        <h3>🏆 Produtos mais vendidos no mês</h3>
+        <div class="barra-lista" id="desProdutos"></div>
+      </div>
+
+      <div class="card">
+        <h3>👥 Maiores clientes no mês</h3>
+        <div class="barra-lista" id="desClientesTop"></div>
       </div>
 
       <div class="card">
@@ -1031,19 +1051,20 @@
         <div id="desPerdasWrap"><div class="empty-state">Carregando...</div></div>
       </div>
 
-      <div class="card">
-        <h3>🗒️ Todos em aberto (em negociação / orçamento enviado)</h3>
-        <p class="page-sub" style="margin-top:-6px;">Atualize o status conforme for avançando com cada cliente.</p>
+      <details class="card des-sec">
+        <summary><h3>🗒️ Todos em aberto <span id="desAbertosQtd" style="font-weight:400;color:var(--ink-soft);"></span></h3></summary>
+        <p class="page-sub mt8">Atualize a situação e o ciclo da venda conforme for avançando com cada cliente.</p>
         <div id="desAbertosList"><div class="empty-state">Carregando...</div></div>
-      </div>
+      </details>
 
       <div class="card">
         <h3>📄 Materiais técnicos</h3>
         <p class="page-sub" style="margin-top:-6px;">Materiais de apoio cadastrados pelo administrador.</p>
         <div id="desMateriaisList"><div class="empty-state">Carregando...</div></div>
         <h3 class="mt16">🗂️ Cards dos produtos — níveis de garantia</h3>
-        <p class="page-sub" style="margin-top:-6px;">Toque no produto para ver o card. 📤 envia a imagem para o cliente (WhatsApp).</p>
+        <p class="page-sub" style="margin-top:-6px;">Toque no produto para ver o card e enviar ao cliente pelo WhatsApp.</p>
         <input type="text" id="cardsBusca" placeholder="Buscar (ex.: top line, winter, leite)" autocomplete="off" oninput="renderCardsMateriais()">
+        <div class="info-note mb8" id="cardsOffline" style="display:none;"></div>
         <div id="cardsLista"><div class="empty-state">Carregando os cards...</div></div>
       </div>
     </div>
@@ -1091,13 +1112,14 @@
 <div class="modal-overlay" id="cardOverlay" style="display:none;" onclick="if(event.target===this) fecharCard()">
   <div class="modal-box" style="max-width:420px;padding:12px;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;"><b id="cardTitulo"></b><button type="button" class="btn btn-ghost btn-sm" onclick="fecharCard()">✕</button></div>
-    <div style="position:relative;width:100%;max-width:min(100%, calc(68vh * 0.5625));margin:0 auto;aspect-ratio:9/16;border-radius:10px;background:#f2f4f7;overflow:hidden;">
+    <div style="position:relative;width:100%;max-width:min(100%, calc(58vh * 0.5625));margin:0 auto;aspect-ratio:9/16;border-radius:10px;background:#f2f4f7;overflow:hidden;">
       <div id="cardMsg" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center;font-size:14px;color:var(--ink-soft);">⏳ Carregando o card...</div>
       <img id="cardImg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden;">
     </div>
-    <div class="btn-row mt8">
-      <button type="button" class="btn btn-primary" id="cardEnviar" onclick="if(cardAberto) enviarCards([cardAberto])">📤 Enviar ao cliente</button>
-      <button type="button" class="btn btn-ghost" onclick="fecharCard()">Fechar</button>
+    <div class="mt8" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button type="button" class="btn btn-primary" id="cardWhats" style="grid-column:1/-1;" onclick="if(cardAberto) whatsCards([cardAberto])">💬 Enviar pelo WhatsApp</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="cardSalvar" onclick="salvarCard(cardAberto)">⬇️ Salvar no celular</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="cardEnviar" onclick="if(cardAberto) enviarCards([cardAberto])">📤 Compartilhar</button>
     </div>
   </div>
 </div>
@@ -1559,7 +1581,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
    partir dessa cópia. O arquivo fica em /app/sw.js (uma pasta acima da
    pasta de cada cliente), por isso o caminho relativo é "../sw.js".
    ===================================================================== */
-window.addEventListener('load', ()=>{ setTimeout(()=>{ carregarCards().then(l=>{ if(l && l.length && typeof renderCatalog === 'function'){ try{ renderCatalog(); }catch(e){} } }); }, 800); });
+window.addEventListener('load', ()=>{ setTimeout(()=>{ carregarCards().then(l=>{ if(l && l.length && typeof renderCatalog === 'function'){ try{ renderCatalog(); }catch(e){} } if(l && l.length) setTimeout(()=>baixarCardsOffline(false), 4000); }); }, 800); });
+window.addEventListener('online', ()=>{ if(CARDS && CARDS.length && !cardsOfflineProntos()) setTimeout(()=>baixarCardsOffline(false), 3000); });
 if('serviceWorker' in navigator){
   window.addEventListener('load', ()=>{
     navigator.serviceWorker.register('../sw.js').catch(()=>{
@@ -1575,7 +1598,7 @@ if('serviceWorker' in navigator){
 /*<<<DATA:BRANDING_START>>>*/
 const BRANDING = {"empresa":"VendaCampo","subtitulo":"Vendas em campo","cor":"#f17909","logo":null,"apiUrl":"https://vendacampo-licenca.onrender.com"};
 /*<<<DATA:BRANDING_END>>>*/
-const APP_VERSION = "2.8.1";
+const APP_VERSION = "3.0.0";
 
 /* =====================================================================
    SESSÃO DO VENDEDOR — login individual conferido no servidor.
@@ -1950,7 +1973,11 @@ document.getElementById('btnCopiarPrevia').addEventListener('click', async ()=>{
   const txt = quoteText();
   renderPrevia();
   try{ await navigator.clipboard.writeText(txt); toast('Texto copiado. Cole no WhatsApp ou onde quiser.'); }
-  catch(e){ const el = document.getElementById('previaTexto'); el.value = txt; el.select(); toast('Texto selecionado: toque em Copiar no celular.'); }
+  catch(e){
+    const el = document.createElement('textarea'); el.value = txt; el.setAttribute('readonly',''); el.style.position = 'fixed'; el.style.opacity = '0'; document.body.appendChild(el); el.select();
+    let ok = false; try{ ok = document.execCommand('copy'); }catch(e2){}
+    el.remove(); toast(ok ? 'Texto copiado. Cole no WhatsApp ou onde quiser.' : 'Não foi possível copiar neste aparelho — use o botão WhatsApp.');
+  }
 });
 // Cidade com a UF (pelo código IBGE: 29 = BA, 31 = MG...)
 const UF_POR_IBGE = {11:'RO',12:'AC',13:'AM',14:'RR',15:'PA',16:'AP',17:'TO',21:'MA',22:'PI',23:'CE',24:'RN',25:'PB',26:'PE',27:'AL',28:'SE',29:'BA',31:'MG',32:'ES',33:'RJ',35:'SP',41:'PR',42:'SC',43:'RS',50:'MS',51:'MT',52:'GO',53:'DF'};
@@ -2954,8 +2981,8 @@ function carregarCards(){
   if(cardsPromessa) return cardsPromessa;
   cardsPromessa = fetch(CARDS_BASE + 'cards.json', {cache:'no-cache'})
     .then(r=>{ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then(j=>{ CARDS = cardsValidar(j && j.cards); try{ localStorage.setItem(CARDS_CACHE_KEY, JSON.stringify(CARDS)); }catch(e){} return CARDS; })
-    .catch(()=>{ try{ CARDS = cardsValidar(JSON.parse(localStorage.getItem(CARDS_CACHE_KEY) || 'null')); }catch(e){ CARDS = []; } return CARDS; })
+    .then(j=>{ CARDS = cardsValidar(j && j.cards); CARDS_VERSAO = String((j && j.versao) || ''); try{ localStorage.setItem(CARDS_CACHE_KEY, JSON.stringify(CARDS)); localStorage.setItem(CARDS_VERSAO_KEY, CARDS_VERSAO); }catch(e){} return CARDS; })
+    .catch(()=>{ try{ CARDS = cardsValidar(JSON.parse(localStorage.getItem(CARDS_CACHE_KEY) || 'null')); CARDS_VERSAO = localStorage.getItem(CARDS_VERSAO_KEY) || ''; }catch(e){ CARDS = []; } return CARDS; })
     .finally(()=>{ cardsPromessa = null; });
   return cardsPromessa;
 }
@@ -2974,6 +3001,7 @@ function renderCardsMateriais(){
   const box = document.getElementById('cardsLista');
   if(!box) return;
   if(CARDS === null){ box.innerHTML = '<div class="empty-state">Carregando os cards...</div>'; carregarCards().then(renderCardsMateriais); return; }
+  renderCardsOffline();
   if(!CARDS.length){ box.innerHTML = '<div class="empty-state">Não foi possível carregar os cards agora (sem internet?). Tente de novo mais tarde.</div>'; return; }
   const q = (document.getElementById('cardsBusca')?.value || '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   const lista = CARDS.filter(c=> !q || (c.nome + ' ' + c.cat).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q));
@@ -2984,20 +3012,87 @@ function renderCardsMateriais(){
     const idx = CARDS.indexOf(c);
     h += `<div class="card-linha" style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);">
       <button type="button" class="btn btn-ghost btn-sm" style="flex:1;justify-content:flex-start;text-align:left;" onclick="abrirCard(${idx})">📄 ${esc(c.nome)}</button>
-      <button type="button" class="btn btn-ghost btn-sm" title="Enviar ao cliente" onclick="enviarCards([CARDS[${idx}]])">📤</button>
+      <button type="button" class="btn btn-ghost btn-sm" title="Ver e enviar" onclick="abrirCard(${idx})">📤</button>
     </div>`;
   });
   box.innerHTML = h;
 }
-const cardBlobs = new Map();   // imagens já baixadas nesta sessão (não baixa duas vezes)
-function cardBlob(c){
-  if(cardBlobs.has(c.arquivo)) return Promise.resolve(cardBlobs.get(c.arquivo));
+const cardBlobs = new Map();   // imagens já abertas nesta sessão
+const CARDS_CACHE_NOME = 'vendacampo-cards-v1';           // cópia dos cards guardada no celular
+const CARDS_OFF_KEY = 'vendasapp_cards_offline_versao';   // versão da lista que já está toda guardada
+const CARDS_VERSAO_KEY = 'vendasapp_cards_versao';
+let CARDS_VERSAO = '';
+function cardsCacheAbrir(){
+  try{ if(typeof caches === 'undefined' || !window.isSecureContext) return Promise.resolve(null); return caches.open(CARDS_CACHE_NOME).catch(()=>null); }
+  catch(e){ return Promise.resolve(null); }
+}
+// Primeiro procura no celular; se não tiver, baixa da internet e já guarda para usar sem sinal
+async function cardBlob(c, forcarRede){
+  if(!forcarRede && cardBlobs.has(c.arquivo)) return cardBlobs.get(c.arquivo);
+  const url = cardUrl(c);
+  const cache = await cardsCacheAbrir();
+  if(cache && !forcarRede){
+    try{ const r = await cache.match(url); if(r){ const b = await r.blob(); if(b && b.size){ cardBlobs.set(c.arquivo, b); return b; } } }catch(e){}
+  }
   const ctl = ('AbortController' in window) ? new AbortController() : null;
   const t = ctl ? setTimeout(()=>ctl.abort(), 30000) : null;
-  return fetch(cardUrl(c), ctl ? {signal: ctl.signal} : {})
-    .then(r=>{ if(!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
-    .then(b=>{ if(t) clearTimeout(t); if(!b || !b.size) throw new Error('vazio'); cardBlobs.set(c.arquivo, b); return b; })
-    .catch(e=>{ if(t) clearTimeout(t); throw e; });
+  try{
+    const r = await fetch(url, Object.assign({cache: forcarRede ? 'no-cache' : 'default'}, ctl ? {signal: ctl.signal} : {}));
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const b = await r.blob();
+    if(!b || !b.size) throw new Error('vazio');
+    if(cache){ try{ await cache.put(url, new Response(b, {headers:{'Content-Type':'image/jpeg'}})); }catch(e){} }
+    cardBlobs.set(c.arquivo, b);
+    return b;
+  } finally { if(t) clearTimeout(t); }
+}
+// Guarda todos os cards no celular (3 de cada vez). Automático ao abrir o app com internet.
+let cardsOff = {rodando:false, feitos:0, total:0, erro:false, semSuporte:false};
+async function baixarCardsOffline(manual){
+  if(cardsOff.rodando) return;
+  const lista = await carregarCards();
+  if(!lista || !lista.length) return;
+  const cache = await cardsCacheAbrir();
+  if(!cache){ cardsOff.semSuporte = true; renderCardsOffline(); if(manual) toast('Este navegador não deixa guardar os cards no aparelho'); return; }
+  if(navigator.onLine === false){ if(manual) toast('Sem internet agora — os cards serão salvos quando a internet voltar'); return; }
+  const versao = CARDS_VERSAO || '';
+  let salva = ''; try{ salva = localStorage.getItem(CARDS_OFF_KEY) || ''; }catch(e){}
+  const tudoNovo = salva !== versao;   // a lista mudou: baixa tudo de novo (pode ter card atualizado)
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+  cardsOff = {rodando:true, feitos:0, total:lista.length, erro:false, semSuporte:false};
+  renderCardsOffline();
+  const fila = lista.slice();
+  const trabalhar = async ()=>{
+    while(fila.length){
+      const c = fila.shift();
+      try{
+        const tem = !tudoNovo && await cache.match(cardUrl(c));
+        if(!tem) await cardBlob(c, true);
+      }catch(e){ cardsOff.erro = true; }
+      cardsOff.feitos++; renderCardsOffline();
+    }
+  };
+  await Promise.all([trabalhar(), trabalhar(), trabalhar()]);
+  cardsOff.rodando = false;
+  if(!cardsOff.erro){ try{ localStorage.setItem(CARDS_OFF_KEY, versao); }catch(e){} }
+  renderCardsOffline();
+  if(manual) toast(cardsOff.erro ? 'Alguns cards não baixaram — tente de novo com internet' : 'Pronto: os cards abrem sem internet');
+}
+function cardsOfflineProntos(){
+  try{ return !!CARDS && CARDS.length > 0 && localStorage.getItem(CARDS_OFF_KEY) === (CARDS_VERSAO || ''); }catch(e){ return false; }
+}
+function renderCardsOffline(){
+  const el = document.getElementById('cardsOffline');
+  if(!el) return;
+  if(cardsOff.semSuporte || !CARDS || !CARDS.length){ el.style.display = 'none'; return; }
+  el.style.display = '';
+  if(cardsOff.rodando){
+    el.innerHTML = `⏳ Salvando os cards no celular para usar sem internet: <b>${cardsOff.feitos} de ${cardsOff.total}</b>`;
+  } else if(cardsOfflineProntos()){
+    el.innerHTML = `✅ Os ${CARDS.length} cards estão salvos neste celular — abrem <b>sem internet</b>.`;
+  } else {
+    el.innerHTML = `📶 Os cards ainda não estão salvos para usar sem internet. <button type="button" class="btn btn-ghost btn-sm" id="btnCardsOffline" onclick="baixarCardsOffline(true)">⬇️ Salvar agora (≈ 12 MB)</button>`;
+  }
 }
 let cardImgUrl = null;
 function abrirCard(idx){
@@ -3018,7 +3113,7 @@ function abrirCard(idx){
     img.src = cardImgUrl;
   }).catch(()=>{
     if(cardAberto !== c) return;
-    msg.innerHTML = 'Sem internet ou sinal fraco: o card não carregou. <button type="button" class="btn btn-ghost btn-sm" onclick="abrirCard(' + idx + ')">Tentar de novo</button>';
+    msg.innerHTML = (navigator.onLine === false ? 'Sem internet, e este card ainda não foi salvo no celular. Abra o app com internet uma vez para salvar todos.' : 'Sinal fraco: o card não carregou.') + ' <button type="button" class="btn btn-ghost btn-sm" onclick="abrirCard(' + idx + ')">Tentar de novo</button>';
   });
 }
 function verCardProduto(cod){
@@ -3032,7 +3127,31 @@ function fecharCard(){
   if(cardImgUrl){ URL.revokeObjectURL(cardImgUrl); cardImgUrl = null; }
   cardAberto = null;
 }
-function cardArquivo(c, b){ return new File([b], 'Card ' + c.nome.replace(/[\\/:*?"<>|%]/g,'') + '.jpg', {type:'image/jpeg'}); }
+function cardLinkAbs(c){ return new URL(cardUrl(c), location.href).href; }
+function textoCardsWhats(lista){
+  return (lista.length > 1 ? 'Seguem os cards dos produtos (níveis de garantia):' : 'Segue o card do produto (níveis de garantia):')
+    + '\n' + lista.map(c=>'• ' + c.nome + ': ' + cardLinkAbs(c)).join('\n');
+}
+// WhatsApp com o link do card: abre direto no WhatsApp, sem a tela de compartilhar do celular
+function whatsCards(lista, tel){
+  lista = (lista||[]).filter(Boolean);
+  if(!lista.length){ toast('Nenhum produto deste orçamento tem card'); return; }
+  let n = String(tel||'').replace(/\D/g,'');
+  if(n.length===13 && n.startsWith('55')) n = n.slice(2);
+  const destino = (n.length===10 || n.length===11) ? '55' + n : '';
+  window.open('https://wa.me/' + destino + '?text=' + encodeURIComponent(textoCardsWhats(lista)), '_blank');
+}
+// Salva a imagem no celular (pasta Downloads) para anexar no WhatsApp pela galeria
+async function salvarCard(c){
+  if(!c) return;
+  try{
+    const b = await cardBlob(c);
+    const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.download = 'card-' + c.arquivo; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(u), 4000);
+    toast('Card salvo no celular (pasta Downloads) — no WhatsApp, anexe pela Galeria');
+  }catch(e){ toast('Sem internet ou sinal fraco: não consegui baixar o card agora.'); }
+}
+function cardArquivo(c, b){ return new File([b], 'card-' + c.arquivo, {type:'image/jpeg'}); }
 async function enviarCards(lista){
   lista = (lista||[]).filter(Boolean);
   if(!lista.length){ toast('Nenhum produto deste orçamento tem card'); return; }
@@ -3556,13 +3675,14 @@ function protoPvMedioProduto(cod){
   if(!P || !P.incluir) return 0;
   const n = P.lotes.length;
   const l = P.lotes.find(l=> ((l.prod===null||l.prod===undefined) ? n===1 : l.prod.includes(cod)) && Number(l.pvIni)>0);
-  return l ? Number(l.pvIni) + (Number(l.gmd)||0)*(Number(l.dias)||0)/2 : 0;
+  return l ? Number(l.pvIni) + (l.categoria==='Vaca de cria' ? 0 : (Number(l.gmd)||0))*(Number(l.dias)||0)/2 : 0;
 }
 function protocoloLote(r, lote, nLotes, idx){
   const dias = Math.round(Number(lote.dias)||0);
   const pv0 = Number(lote.pvIni)||0;
   const cab = Math.round(Number(lote.cab)||0);
-  const gmd = Number(lote.gmd)||0;
+  const ehCria = lote.categoria === 'Vaca de cria';      // vaca de cria: sem GMD nem preço da @ (peso considerado constante)
+  const gmd = ehCria ? 0 : (Number(lote.gmd)||0);
   const nome = nLotes>1 ? 'Lote '+(idx+1)+' — '+lote.categoria : lote.categoria;
   if(dias<=0 || pv0<=0) return {erro:'informe o peso vivo inicial e o período do protocolo.'};
   const prods = [];
@@ -3617,7 +3737,7 @@ function protocoloLote(r, lote, nLotes, idx){
   const rcF = (Number(state.protocolo.rc)||50)/100;
   const arrobas = ganho*rcF/15;
   // Margem estimada (só receita das @ produzidas menos o custo do suplemento)
-  const precoArr = Number(lote.precoArroba)||0, gBase = Number(lote.gmdBase)||0;
+  const precoArr = ehCria ? 0 : (Number(lote.precoArroba)||0), gBase = ehCria ? 0 : (Number(lote.gmdBase)||0);
   const mg = {};
   if(precoArr>0 && arrobas>0){
     const rec = arrobas*precoArr;
@@ -3870,9 +3990,9 @@ function renderProtoLotes(){
         <div><label>Nº de cabeças (lote)</label><input type="number" min="0" step="1" inputmode="numeric" placeholder="Ex: 19" value="${esc(l.cab)}" oninput="setLote(${jsArg(l.id)},'cab',this.value,false)"></div>
         <div><label>Peso vivo inicial (kg)</label><input type="number" min="1" step="any" inputmode="decimal" placeholder="Ex: 195" value="${esc(l.pvIni)}" oninput="setLote(${jsArg(l.id)},'pvIni',this.value,false)"></div>
         <div><label>Período do protocolo (dias)</label><input type="number" min="1" step="1" inputmode="numeric" placeholder="Ex: 150" value="${esc(l.dias)}" oninput="setLote(${jsArg(l.id)},'dias',this.value,false)"></div>
-        <div><label>GMD estimado (kg/dia) — opcional</label><input type="number" min="0" step="0.05" inputmode="decimal" placeholder="Ex: 0,6" value="${esc(l.gmd)}" oninput="setLote(${jsArg(l.id)},'gmd',this.value,false)"></div>
+        ${l.categoria==='Vaca de cria' ? '' : `<div><label>GMD estimado (kg/dia) — opcional</label><input type="number" min="0" step="0.05" inputmode="decimal" placeholder="Ex: 0,6" value="${esc(l.gmd)}" oninput="setLote(${jsArg(l.id)},'gmd',this.value,false)"></div>
         <div><label>GMD sem suplemento (kg/dia) — opcional</label><input type="number" min="0" step="0.05" inputmode="decimal" placeholder="Ex: 0,3" value="${esc(l.gmdBase||'')}" oninput="setLote(${jsArg(l.id)},'gmdBase',this.value,false)"></div>
-        <div><label>Preço da @ (R$) — só para mostrar a margem deste lote</label><input type="number" min="0" step="0.5" inputmode="decimal" placeholder="Em branco = sem margem (ex.: vacas de cria)" value="${esc(l.precoArroba||'')}" oninput="setLote(${jsArg(l.id)},'precoArroba',this.value,false)"></div>
+        <div><label>Preço da @ (R$) — só para mostrar a margem deste lote</label><input type="number" min="0" step="0.5" inputmode="decimal" placeholder="Em branco = sem margem (ex.: vacas de cria)" value="${esc(l.precoArroba||'')}" oninput="setLote(${jsArg(l.id)},'precoArroba',this.value,false)"></div>`}
       </div>
       ${l.categoria==='Vaca de cria' ? `<div class="cria-campos" style="margin-top:10px;padding:10px;border-radius:10px;background:var(--brand-light);">
         <div style="font-weight:800;color:var(--brand-dark);">🐄 Cria — benefício para o cliente</div>
@@ -4175,7 +4295,8 @@ async function desenharPropostaPdf(doc, cli, r, termLabel){
     fonte(8.6,'normal',SOFT); T(cli.nome+'  ·  Proposta Nº '+numero+'  ·  '+fd(hoje), M, y+14.4);
     y += 21;
     // dados do lote em uma linha
-    const dados = [['Categoria',lt.categoria],['Cabeças',d.cab>0?fmtNum(d.cab):'—'],['PV inicial',fmtNum(d.pv0)+' kg'],['Período',d.dias+' dias'],['GMD',d.gmd>0?fmtNum(d.gmd)+' kg/dia':'—'],['Sistema',lt.sistema]];
+    const dados = [['Categoria',lt.categoria],['Cabeças',d.cab>0?fmtNum(d.cab):'—'],[lt.categoria==='Vaca de cria'?'Peso da vaca':'PV inicial',fmtNum(d.pv0)+' kg'],['Período',d.dias+' dias'],
+      lt.categoria==='Vaca de cria' ? ['Meta prenhez', d.cria && !d.cria.criaErro ? fmtNum(d.cria.pm)+'%' : '—'] : ['GMD',d.gmd>0?fmtNum(d.gmd)+' kg/dia':'—'],['Sistema',lt.sistema]];
     const wd = [32,22,26,24,28,46];
     let xx = M; dados.forEach((q,i)=>{ rotulo(q[0], xx, y); fonte(9.4,'bold',INK); T(q[1], xx, y+5.4); xx += wd[i]; });
     y += 9; hair(y); y += 6;
@@ -5641,6 +5762,7 @@ function dataConclusaoOrcamento(h){
   return new Date(h.dataAprovacao || h.data);
 }
 function renderHistoricoResumo(){
+  if(!document.getElementById('resHojeQtd')) return;   // 3.0: resumo substituído pelo novo Desempenho
   const hist = state.history;
   const now = new Date();
   const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -5677,92 +5799,142 @@ function renderHistoricoResumo(){
   document.getElementById('anDescMedio').textContent = descMedio.toFixed(2).replace('.',',') + '%';
   document.getElementById('anMargemMedia').textContent = margemMedia===null ? '— (nenhum orçamento fechado ainda)' : margemMedia.toFixed(2).replace('.',',') + '%';
 }
+// ---- Histórico (3.0): filtro, ordem por data, grupos por período e cartão enxuto ----
+const HIST_PAGINA = 30;
+let histFiltro = 'todos', histOrdemSel = 'recentes', histLimite = HIST_PAGINA;
+const HIST_FILTROS = [
+  {key:'todos',     label:'Todos',     f:()=>true},
+  {key:'abertos',   label:'Em aberto', f:s=>s==='enviado'||s==='negociacao'},
+  {key:'aprovado',  label:'Aprovados', f:s=>s==='aprovado'},
+  {key:'perdido',   label:'Perdidos',  f:s=>s==='perdido'},
+];
+function setHistFiltro(k){ histFiltro = k; histLimite = HIST_PAGINA; renderHistorico(); }
+function semAcento(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+function grupoDataHist(d){
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const dia = new Date(d); dia.setHours(0,0,0,0);
+  const dif = Math.round((hoje - dia)/86400000);
+  if(dif <= 0) return 'Hoje';
+  if(dif === 1) return 'Ontem';
+  if(dif < 7) return 'Últimos 7 dias';
+  let m = dia.toLocaleDateString('pt-BR', {month:'long', year:'numeric'});
+  return m.charAt(0).toUpperCase() + m.slice(1);
+}
+function prioridadeHist(h){
+  const s = normStatus(h);
+  if(!['enviado','negociacao'].includes(s)) return 3;
+  if(Date.now() >= vencimentoRetorno(h)) return 0;
+  return h.quente ? 1 : 2;
+}
+function abrirMaisHist(id){ const el = document.getElementById('hc-'+id); if(el) el.classList.toggle('aberto'); }
 function renderHistorico(){
   renderHistoricoResumo();
   renderHistHoje();
   renderClientes();
   const wrap = document.getElementById('histList');
+  const filtrosEl = document.getElementById('histFiltros');
+  const ordemEl = document.getElementById('histOrdem');
+  if(modoPrioridadeAtivo){ histOrdemSel = 'prioridade'; histFiltro = 'abertos'; modoPrioridadeAtivo = false; }
+  if(ordemEl && ordemEl.value !== histOrdemSel) ordemEl.value = histOrdemSel;
   if(state.history.length===0){
-    wrap.innerHTML = '<div class="empty-state">Nenhum orçamento salvo ainda nesta sessão.</div>';
+    if(filtrosEl) filtrosEl.innerHTML = '';
+    wrap.innerHTML = '<div class="empty-state">Nenhum orçamento salvo ainda. Ao tocar em "Salvar no histórico", o orçamento aparece aqui.</div>';
     return;
   }
-  const qBusca = (document.getElementById('histSearch')?.value || '').trim().toLowerCase();
-  let lista = state.history;
-  if(qBusca){
-    lista = lista.filter(h=>{
-      const codigoTxt = formatarCodigo(h.numero).toLowerCase();
-      return codigoTxt.includes(qBusca)
-        || String(h.numero||'').includes(qBusca)
-        || (h.cliente?.nome||'').toLowerCase().includes(qBusca);
+  const q = semAcento((document.getElementById('histSearch')?.value || '').trim());
+  let base = state.history;
+  if(q){
+    base = base.filter(h=>{
+      const alvo = semAcento([formatarCodigo(h.numero), h.numero, h.cliente?.nome, h.cliente?.cidade, (h.itens||[]).map(it=>it.nome).join(' ')].join(' '));
+      return alvo.includes(q);
     });
   }
+  if(filtrosEl){
+    filtrosEl.innerHTML = HIST_FILTROS.map(f=>{
+      const n = base.filter(h=>f.f(normStatus(h))).length;
+      return `<button type="button" class="chip ${histFiltro===f.key?'on':''}" onclick="setHistFiltro('${f.key}')">${f.label}<b>${n}</b></button>`;
+    }).join('');
+  }
+  const filtro = HIST_FILTROS.find(f=>f.key===histFiltro) || HIST_FILTROS[0];
+  let lista = base.filter(h=>filtro.f(normStatus(h)));
+  const tempo = h=> new Date(h.data).getTime() || 0;
+  if(histOrdemSel==='antigos') lista = lista.slice().sort((a,b)=>tempo(a)-tempo(b));
+  else if(histOrdemSel==='valor') lista = lista.slice().sort((a,b)=>(b.total||0)-(a.total||0) || tempo(b)-tempo(a));
+  else if(histOrdemSel==='prioridade') lista = lista.slice().sort((a,b)=>prioridadeHist(a)-prioridadeHist(b) || (prioridadeHist(a)<3 ? vencimentoRetorno(a)-vencimentoRetorno(b) : tempo(b)-tempo(a)));
+  else lista = lista.slice().sort((a,b)=>tempo(b)-tempo(a));
   if(lista.length===0){
-    wrap.innerHTML = '<div class="empty-state">Nenhum orçamento encontrado com esse termo.</div>';
+    wrap.innerHTML = `<div class="empty-state">${q ? 'Nenhum orçamento encontrado com esse termo.' : 'Nenhum orçamento neste filtro.'}</div>`;
     return;
   }
-  let avisoPrioridade = false;
-  if(modoPrioridadeAtivo && !qBusca){
-    const agoraMs = Date.now();
-    function pesoPrioridade(h){
-      const status = normStatus(h);
-      if(!['enviado','negociacao'].includes(status)) return 3;
-      if(agoraMs >= vencimentoRetorno(h)) return 0;
-      if(h.quente) return 1;
-      return 2;
+  const porData = histOrdemSel==='recentes' || histOrdemSel==='antigos';
+  const mostrar = lista.slice(0, histLimite);
+  // totais por grupo (com todos os itens do filtro, não só os mostrados)
+  const totGrupo = {};
+  if(porData) lista.forEach(h=>{ const g = grupoDataHist(h.data); const t = totGrupo[g] || (totGrupo[g] = {n:0, v:0}); t.n++; t.v += (h.total||0); });
+  let html = histOrdemSel==='prioridade' ? '<div class="info-note mb8">📋 Por prioridade: primeiro quem passou do prazo de retorno, depois os quentes 🔥.</div>' : '';
+  let grupoAtual = null;
+  mostrar.forEach(h=>{
+    if(porData){
+      const g = grupoDataHist(h.data);
+      if(g !== grupoAtual){ grupoAtual = g; const t = totGrupo[g]; html += `<div class="hist-grupo">${esc(g)} <span>${t.n} orçamento${t.n>1?'s':''} · ${fmtBRL(t.v)}</span></div>`; }
     }
-    lista = lista.slice().sort((a,b)=>{
-      const wa = pesoPrioridade(a), wb = pesoPrioridade(b);
-      if(wa !== wb) return wa - wb;
-      const da = Math.floor((agoraMs - new Date(a.data).getTime())/(24*60*60*1000));
-      const db = Math.floor((agoraMs - new Date(b.data).getTime())/(24*60*60*1000));
-      return db - da;
-    });
-    modoPrioridadeAtivo = false;
-    avisoPrioridade = true;
-  }
-  wrap.innerHTML = (avisoPrioridade ? '<div class="info-note mb8">📋 Mostrando por prioridade — mais urgentes primeiro.</div>' : '') + lista.map(h=>{
-    const dt = new Date(h.data).toLocaleString('pt-BR');
-    const status = normStatus(h);
-    const info = STATUS_INFO[status];
-    const badge = `<span class="badge" style="background:${info.bg};color:${info.color};">${info.label}</span>`;
-    const quenteBadge = h.quente ? ' <span class="tag-maisvendido">🔥 Quente</span>' : '';
-    const extraPerda = (status==='perdido')
-      ? ` <span class="tag-prazo">${rotuloMotivo(h.motivoPerda)}${h.retomarEm ? ' · 🔔 retomar '+fmtDataISO(h.retomarEm) : ''}${h.retomadaComo ? ' · ↻ retomado em novo orçamento' : ''}</span>`
-      : (h.retomadaDe ? ' <span class="tag-prazo">↻ retomada</span>' : '');
-    const extraPrazo = ['enviado','negociacao'].includes(status)
-      ? (()=>{ const v = vencimentoRetorno(h); const atras = Date.now()>=v; return ` <span class="tag-prazo ${atras?'atrasado':''}">${textoPrazoRetorno(v)}</span>`; })() : '';
-    const codigoTxt = formatarCodigo(h.numero);
-    const termLabel = (h.itens||[]).some(it=>it.linha) ? 'Condições por linha' : (TERMS.find(t=>t.key===h.term)?.label||'—');
-    const itensHtml = (h.itens||[]).map(it=>`
+    html += cartaoHistorico(h);
+  });
+  if(lista.length > mostrar.length) html += `<button type="button" class="btn btn-ghost hist-mais" onclick="histLimite+=HIST_PAGINA;renderHistorico()">Mostrar mais (${lista.length - mostrar.length})</button>`;
+  wrap.innerHTML = html;
+}
+function cartaoHistorico(h){
+  const id = Number(h.id);
+  const status = normStatus(h);
+  const info = STATUS_INFO[status];
+  const d = new Date(h.data);
+  const dt = d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+  const tags = [];   // a situação já aparece no seletor e na cor da borda
+  if(h.quente) tags.push('<span class="tag-maisvendido">🔥 Quente</span>');
+  if(['enviado','negociacao'].includes(status)){ const v = vencimentoRetorno(h); tags.push(`<span class="tag-prazo ${Date.now()>=v?'atrasado':''}">${textoPrazoRetorno(v)}</span>`); }
+  if(status==='perdido') tags.push(`<span class="tag-prazo">${rotuloMotivo(h.motivoPerda)}${h.retomarEm ? ' · 🔔 retomar '+fmtDataISO(h.retomarEm) : ''}${h.retomadaComo ? ' · ↻ retomado' : ''}</span>`);
+  else if(h.retomadaDe) tags.push('<span class="tag-prazo">↻ retomada</span>');
+  if(status==='aprovado' && h.recompra && h.recompra.fim) tags.push(`<span class="tag-prazo">🔁 recompra ${fmtDataISO(h.recompra.aviso)}${h.recompra.contatoEm ? ' · ✓' : ''}</span>`);
+  const termLabel = (h.itens||[]).some(it=>it.linha) ? 'Condições por linha' : (TERMS.find(t=>t.key===h.term)?.label||'—');
+  const nItens = (h.itens||[]).length;
+  const kg = pesoKgDoOrcamento(h);
+  const itensHtml = (h.itens||[]).map(it=>`
       <div class="hist-detail-item">
         <span>${esc(it.nome)}</span><span>Qtd: ${esc(it.qty)}</span><span>${fmtBRL(it.precoFinal)}</span><span>${fmtBRL(it.subFinal)}</span>
       </div>`).join('');
-    return `
-    <div class="hist-item">
-      <div class="hi-main">
-        <b>Nº ${esc(codigoTxt)} — ${esc(h.cliente.nome)}</b> ${badge}${quenteBadge}${extraPerda}${extraPrazo}${(status==='aprovado' && h.recompra && h.recompra.fim) ? ` <span class="tag-prazo">🔁 recompra ${fmtDataISO(h.recompra.aviso)}${h.recompra.contatoEm ? ' · ✓ contatado' : ''}</span>` : ''}
-        <span>${dt} · ${h.itens.length} item(ns) · ${esc(termLabel)}</span>
+  const wa = linkWaCliente(h.cliente, '');
+  return `
+    <div class="hcard" id="hc-${id}" style="--hc:${info.color};">
+      <div class="hc-top">
+        <div style="min-width:0;"><div class="hc-nome">${esc(h.cliente.nome)}</div>
+          <div class="hc-meta">Nº ${esc(formatarCodigo(h.numero))} · ${dt}${h.cliente.cidade ? ' · '+esc(h.cliente.cidade) : ''} · ${nItens} ${nItens===1?'item':'itens'}${kg>0 ? ' · '+fmtTon(kg) : ''}</div></div>
+        <div class="hc-total">${fmtBRL(h.total)}</div>
       </div>
-      <div class="hist-total">${fmtBRL(h.total)}</div>
-      <select onchange="setHistStatus(${Number(h.id)}, this.value)" style="padding:6px 8px;border-radius:8px;border:1px solid #d0d3d8;font-size:13px;">
-        <option value="negociacao" ${status==='negociacao'?'selected':''}>Em negociação</option>
-        <option value="enviado" ${status==='enviado'?'selected':''}>Orçamento enviado</option>
-        <option value="aprovado" ${status==='aprovado'?'selected':''}>Aprovado</option>
-        <option value="perdido" ${status==='perdido'?'selected':''}>Perdido</option>
-      </select>
-      <button class="btn ${h.quente?'btn-primary':'btn-ghost'} btn-sm" onclick="toggleQuente(${Number(h.id)})">${h.quente?'🔥 Quente':'☆ Marcar quente'}</button>
-      <button class="btn btn-ghost btn-sm" onclick="reabrirComoNovo(${Number(h.id)})" title="Monta um novo orçamento com os mesmos produtos, nos preços de hoje">↻ Refazer</button>
-      ${status==='aprovado' && recompraItensDe(h).length ? `<button class="btn btn-ghost btn-sm" onclick="abrirRecompra(${Number(h.id)})">🔁 Recompra</button>` : ''}
-      <button class="btn btn-ghost btn-sm" onclick="toggleHistDetail(${Number(h.id)})">👁️ Detalhes</button>
-      ${(['enviado','negociacao'].includes(status) || (status==='perdido' && h.retomarEm)) ? `<button class="btn btn-ghost btn-sm" onclick="lembrarNaAgenda(${Number(h.id)})">📅 Agenda</button>` : ''}
-      <button class="btn btn-danger btn-sm" onclick="deleteHist(${Number(h.id)})">Excluir</button>
-    </div>
-    <div class="hist-detail" id="histDetail-${Number(h.id)}" style="display:none;">
-      <div class="hist-detail-header"><span>Produto</span><span>Qtd</span><span>Preço unit.</span><span>Subtotal</span></div>
-      ${itensHtml}
-      <div class="hist-detail-footer">Prazo: ${esc(termLabel)} · Total: ${fmtBRL(h.total)}</div>
+      ${tags.length ? `<div class="hc-tags">${tags.join('')}</div>` : ''}
+      <div class="hc-acoes">
+        <select aria-label="Situação" onchange="setHistStatus(${id}, this.value)">
+          <option value="negociacao" ${status==='negociacao'?'selected':''}>Em negociação</option>
+          <option value="enviado" ${status==='enviado'?'selected':''}>Orçamento enviado</option>
+          <option value="aprovado" ${status==='aprovado'?'selected':''}>Aprovado</option>
+          <option value="perdido" ${status==='perdido'?'selected':''}>Perdido</option>
+        </select>
+        ${wa ? `<a class="btn btn-ghost btn-sm" href="${esc(wa)}" target="_blank" rel="noopener" onclick="registrarContato(${id})" title="Conversar com o cliente">💬</a>` : ''}
+        <button class="btn btn-ghost btn-sm" onclick="reabrirComoNovo(${id})" title="Monta um novo orçamento com os mesmos produtos, nos preços de hoje">↻ Refazer</button>
+        <button class="btn btn-ghost btn-sm" onclick="abrirMaisHist(${id})">⋯ Mais</button>
+      </div>
+      <div class="hc-mais">
+        <button class="btn btn-ghost btn-sm" onclick="toggleHistDetail(${id})">👁️ Itens</button>
+        <button class="btn ${h.quente?'btn-primary':'btn-ghost'} btn-sm" onclick="toggleQuente(${id})">${h.quente?'🔥 Quente':'☆ Marcar quente'}</button>
+        ${status==='aprovado' && recompraItensDe(h).length ? `<button class="btn btn-ghost btn-sm" onclick="abrirRecompra(${id})">🔁 Recompra</button>` : ''}
+        ${(['enviado','negociacao'].includes(status) || (status==='perdido' && h.retomarEm)) ? `<button class="btn btn-ghost btn-sm" onclick="lembrarNaAgenda(${id})">📅 Agenda</button>` : ''}
+        <button class="btn btn-danger btn-sm" onclick="deleteHist(${id})">Excluir</button>
+      </div>
+      <div class="hist-detail" id="histDetail-${id}" style="display:none;">
+        <div class="hist-detail-header"><span>Produto</span><span>Qtd</span><span>Preço unit.</span><span>Subtotal</span></div>
+        ${itensHtml}
+        <div class="hist-detail-footer">Prazo: ${esc(termLabel)} · Total: ${fmtBRL(h.total)}</div>
+      </div>
     </div>`;
-  }).join('');
 }
 function toggleQuente(id){
   const h = state.history.find(x=>x.id===id);
@@ -5777,12 +5949,14 @@ function toggleHistDetail(id){
   if(el) el.style.display = el.style.display === 'none' ? '' : 'none';
 }
 function deleteHist(id){
+  const h = state.history.find(x=>x.id===id);
+  if(h && !confirm(`Excluir o orçamento ${formatarCodigo(h.numero)} de ${h.cliente.nome}? Isso não pode ser desfeito.`)) return;
   state.history = state.history.filter(h=>h.id!==id);
   salvarHistoricoLocal();
   renderHistorico();
   renderDesempenho();
 }
-document.getElementById('histSearch').addEventListener('input', renderHistorico);
+document.getElementById('histSearch').addEventListener('input', ()=>{ histLimite = HIST_PAGINA; renderHistorico(); });
 function limparTodoHistorico(){
   if(state.history.length===0){ alert('Não há orçamentos salvos no histórico.'); return; }
   const ok = confirm(`Isso vai apagar PERMANENTEMENTE os ${state.history.length} orçamento(s) salvos neste aparelho, incluindo os dados de "Meu Desempenho". Recomendamos exportar um backup (.json) antes, caso precise dessas informações depois. Deseja apagar tudo mesmo assim?`);
@@ -5797,37 +5971,123 @@ function limparTodoHistorico(){
 /* =====================================================================
    MEU DESEMPENHO
    ===================================================================== */
+// ---- Desempenho (3.0): mês a mês ----
+let desMesOffset = 0;   // 0 = mês atual, -1 = mês anterior...
+function desMover(n){ desMesOffset = Math.min(0, desMesOffset + n); renderDesempenho(); }
+function mesRef(off){ const n = new Date(); const ini = new Date(n.getFullYear(), n.getMonth()+off, 1); const fim = new Date(n.getFullYear(), n.getMonth()+off+1, 1); return {ini, fim}; }
+function nomeMes(d, curto){ let m = d.toLocaleDateString('pt-BR', curto ? {month:'short'} : {month:'long', year:'numeric'}); m = m.replace('.', ''); return m.charAt(0).toUpperCase() + m.slice(1); }
+function dentro(d, p){ const t = new Date(d).getTime(); return t >= p.ini.getTime() && t < p.fim.getTime(); }
+// Números de um mês: vendas contam pela data de aprovação; perdas pela data da perda
+function numerosMes(off){
+  const p = mesRef(off), hist = state.history;
+  const aprovados = hist.filter(h=> normStatus(h)==='aprovado' && dentro(dataConclusaoOrcamento(h), p));
+  const perdidos = hist.filter(h=> normStatus(h)==='perdido' && dentro(h.dataPerda || h.data, p));
+  const feitos = hist.filter(h=> dentro(h.data, p));
+  const soma = (arr, f)=> arr.reduce((s,h)=>s+(f(h)||0), 0);
+  const vendido = soma(aprovados, h=>h.total), kg = soma(aprovados, pesoKgDoOrcamento), comissao = soma(aprovados, comissaoDoOrcamento);
+  const comDesc = aprovados.filter(h=>typeof h.descEfetivoPct==='number' && h.totalProduto>0);
+  const descMedio = comDesc.length ? soma(comDesc, h=>h.descEfetivoPct*h.totalProduto)/soma(comDesc, h=>h.totalProduto) : null;
+  const decididos = aprovados.length + perdidos.length;
+  return {p, aprovados, perdidos, feitos, vendido, kg, comissao, descMedio,
+    ticket: aprovados.length ? vendido/aprovados.length : 0,
+    fechamento: decididos ? aprovados.length/decididos*100 : null};
+}
+function variacaoTxt(atual, ant){
+  if(!(ant > 0)) return '';
+  const v = (atual/ant - 1)*100;
+  return ` <span class="${v>=0?'var-up':'var-down'}">${v>=0?'▲':'▼'} ${Math.abs(v).toFixed(0)}%</span>`;
+}
+function pctTxtDes(v){ return v==null ? '—' : v.toFixed(0) + '%'; }
+function barraLista(itens, vazio){
+  if(!itens.length) return `<div class="empty-state">${vazio}</div>`;
+  const max = Math.max(...itens.map(i=>i.v)) || 1;
+  return itens.map(i=>`<div class="bl"><div class="bl-top"><span>${esc(i.nome)}</span><span>${i.txt}</span></div><div class="bl-bar"><i style="width:${Math.max(2, i.v/max*100).toFixed(1)}%;${i.cor?'background:'+i.cor+';':''}"></i></div></div>`).join('');
+}
+function renderDesempenhoMes(){
+  const N = numerosMes(desMesOffset), A = numerosMes(desMesOffset-1);
+  const atual = desMesOffset === 0;
+  document.getElementById('desMesLabel').innerHTML = esc(nomeMes(N.p.ini)) + (atual ? ' <span style="font-size:12px;font-weight:600;color:var(--ink-soft);">· este mês</span>' : '');
+  const prox = document.getElementById('desMesProx'); if(prox) prox.disabled = atual;
+  const abertos = calcularAbertos();
+  const valorAberto = abertos.reduce((s,h)=>s+(h.total||0),0);
+  const kpis = [
+    {l:'Vendido (aprovado)', v:fmtBRL(N.vendido), s:`${N.aprovados.length} pedido${N.aprovados.length===1?'':'s'}${variacaoTxt(N.vendido, A.vendido)}`, cls:'destaque'},
+    {l:'Toneladas', v:fmtTon(N.kg), s:'nutrição' + variacaoTxt(N.kg, A.kg)},
+    {l:'Comissão prevista', v:fmtBRL(N.comissao), s:'conforme o cliente pagar'},
+    {l:'Taxa de fechamento', v:pctTxtDes(N.fechamento), s:`${N.aprovados.length} aprovados · ${N.perdidos.length} perdidos`},
+    {l:'Ticket médio', v:N.aprovados.length ? fmtBRL(N.ticket) : '—', s:'por pedido aprovado'},
+    atual ? {l:'Em aberto agora', v:fmtBRL(valorAberto), s:`${abertos.length} orçamento${abertos.length===1?'':'s'} · ${abertos.filter(h=>h.atrasado).length} atrasado(s)`}
+          : {l:'Desconto médio', v:N.descMedio==null ? '—' : N.descMedio.toFixed(1).replace('.',',')+'%', s:'nos pedidos aprovados'},
+  ];
+  document.getElementById('desKpis').innerHTML = kpis.map(k=>`<div class="kpi ${k.cls||''}"><div class="k-l">${k.l}</div><div class="k-v">${k.v}</div><div class="k-s">${k.s}</div></div>`).join('');
+  // Meta (toneladas)
+  const meta = lerMetaMensal(), box = document.getElementById('desMeta');
+  if(meta > 0){
+    const feito = N.kg/1000, pct = Math.min(100, feito/meta*100);
+    let ritmo = '';
+    if(atual){
+      const hoje = new Date(), diasMes = new Date(hoje.getFullYear(), hoje.getMonth()+1, 0).getDate(), dia = hoje.getDate();
+      const proj = feito/dia*diasMes;
+      const esperado = Math.min(100, dia/diasMes*100);
+      ritmo = `<div class="k-s">No ritmo atual o mês fecha em <b>${proj.toLocaleString('pt-BR',{maximumFractionDigits:1})} t</b>${proj>=meta ? ' — meta batida ✅' : ` — faltam ${(meta-feito).toLocaleString('pt-BR',{maximumFractionDigits:1})} t (${Math.max(0,(meta-feito)/Math.max(1,diasMes-dia+1)).toLocaleString('pt-BR',{maximumFractionDigits:1})} t por dia)`}.</div>`;
+      box.innerHTML = `<div style="display:flex;justify-content:space-between;font-weight:700;font-size:14px;"><span>🎯 Meta: ${meta.toLocaleString('pt-BR')} t</span><span>${pct.toFixed(0)}%</span></div><div class="meta-bar"><i style="width:${pct}%"></i><u style="left:${esperado}%" title="Onde deveria estar hoje"></u></div>${ritmo}`;
+    } else {
+      box.innerHTML = `<div style="display:flex;justify-content:space-between;font-weight:700;font-size:14px;"><span>🎯 Meta: ${meta.toLocaleString('pt-BR')} t</span><span>${pct.toFixed(0)}%</span></div><div class="meta-bar"><i style="width:${pct}%"></i></div>`;
+    }
+  } else {
+    box.innerHTML = '<div class="info-note mb0">Defina uma meta em toneladas para acompanhar o ritmo do mês.</div>';
+  }
+  // Funil dos orçamentos feitos no mês
+  const st = s=> N.feitos.filter(h=>normStatus(h)===s).length;
+  const fe = N.feitos.length;
+  const funil = [
+    {nome:'Orçamentos feitos', v:fe, txt:`${fe} · ${fmtBRL(N.feitos.reduce((s,h)=>s+(h.total||0),0))}`, cor:'#94a3b8'},
+    {nome:'Em aberto', v:st('enviado')+st('negociacao'), txt:`${st('enviado')+st('negociacao')}`, cor:'#2563eb'},
+    {nome:'Aprovados', v:st('aprovado'), txt:`${st('aprovado')}${fe?' · '+Math.round(st('aprovado')/fe*100)+'%':''}`, cor:'var(--ok)'},
+    {nome:'Perdidos', v:st('perdido'), txt:`${st('perdido')}${fe?' · '+Math.round(st('perdido')/fe*100)+'%':''}`, cor:'#9ca3af'},
+  ];
+  document.getElementById('desFunil').innerHTML = fe ? barraLista(funil, '') : '<div class="empty-state">Nenhum orçamento feito neste mês.</div>';
+  // 6 meses
+  const m6 = []; for(let k=desMesOffset-5; k<=desMesOffset; k++){ const n = numerosMes(k); m6.push({k, n}); }
+  const max6 = Math.max(...m6.map(x=>x.n.vendido)) || 1;
+  const curto = v=> v>=1e6 ? (v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi' : v>=1e3 ? Math.round(v/1e3).toLocaleString('pt-BR')+' mil' : Math.round(v).toLocaleString('pt-BR');
+  document.getElementById('desMeses6').innerHTML = m6.map(x=>`<div class="m6 ${x.k===desMesOffset?'atual':''}" title="${nomeMes(x.n.p.ini)}: ${fmtBRL(x.n.vendido)}"><em>${x.n.vendido>0 ? curto(x.n.vendido) : ''}</em><i style="height:${Math.max(2, x.n.vendido/max6*85).toFixed(1)}%"></i><small>${nomeMes(x.n.p.ini, true)}</small></div>`).join('');
+  // Produtos e clientes do mês
+  const prod = {};
+  N.aprovados.forEach(h=>(h.itens||[]).forEach(it=>{
+    const c = prod[it.cod||it.nome] || (prod[it.cod||it.nome] = {nome:it.nome, v:0, qty:0, kg:0, linha:it.linha});
+    c.v += Number(it.subFinal)||0; c.qty += Number(it.qty)||0; if(!it.linha) c.kg += (Number(it.qty)||0)*(Number(it.peso)||0);
+  }));
+  const topP = Object.values(prod).sort((a,b)=>b.v-a.v).slice(0,6).map(c=>({nome:c.nome, v:c.v, txt:`${fmtBRL(c.v)} · ${c.kg>0 ? fmtTon(c.kg) : fmtNum(c.qty)+' un.'}`}));
+  document.getElementById('desProdutos').innerHTML = barraLista(topP, 'Nenhuma venda aprovada neste mês.');
+  const cli = {};
+  N.aprovados.forEach(h=>{ const k = chaveCliente(h.cliente); const c = cli[k] || (cli[k] = {nome:h.cliente.nome, v:0, n:0}); c.v += h.total||0; c.n++; });
+  const topC = Object.values(cli).sort((a,b)=>b.v-a.v).slice(0,6).map(c=>({nome:c.nome, v:c.v, txt:`${fmtBRL(c.v)} · ${c.n} pedido${c.n>1?'s':''}`}));
+  document.getElementById('desClientesTop').innerHTML = barraLista(topC, 'Nenhuma venda aprovada neste mês.');
+}
+function textoResumoDesempenho(){
+  const N = numerosMes(desMesOffset), A = numerosMes(desMesOffset-1);
+  const meta = lerMetaMensal();
+  const nome = nomeVendedorAtual();
+  const linhas = [`*Resumo de vendas — ${nomeMes(N.p.ini)}*${nome ? '\n' + nome : ''}`, ''];
+  linhas.push(`• Vendido (aprovado): ${fmtBRL(N.vendido)} em ${N.aprovados.length} pedido(s)` + (A.vendido>0 ? ` (${N.vendido>=A.vendido?'+':''}${((N.vendido/A.vendido-1)*100).toFixed(0)}% sobre ${nomeMes(A.p.ini, true)})` : ''));
+  linhas.push(`• Toneladas: ${fmtTon(N.kg)}` + (meta>0 ? ` de ${meta.toLocaleString('pt-BR')} t da meta (${(N.kg/1000/meta*100).toFixed(0)}%)` : ''));
+  linhas.push(`• Taxa de fechamento: ${pctTxtDes(N.fechamento)} (${N.aprovados.length} aprovados, ${N.perdidos.length} perdidos)`);
+  if(N.aprovados.length) linhas.push(`• Ticket médio: ${fmtBRL(N.ticket)}`);
+  if(desMesOffset===0){ const ab = calcularAbertos(); linhas.push(`• Em aberto: ${ab.length} orçamento(s), ${fmtBRL(ab.reduce((s,h)=>s+(h.total||0),0))}`); }
+  return linhas.join('\n');
+}
+function enviarResumoDesempenho(){
+  window.open('https://wa.me/?text=' + encodeURIComponent(textoResumoDesempenho()), '_blank');
+}
 function renderDesempenho(){
-  renderHistoricoResumo(); // popula Resumo de vendas faturadas + Analytics (cards que moraram pra cá)
   const hist = state.history;
-  const now = new Date();
-  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-  let mesLabel = now.toLocaleDateString('pt-BR', {month:'long', year:'numeric'});
-  mesLabel = mesLabel.charAt(0).toUpperCase() + mesLabel.slice(1);
-  document.getElementById('desMesLabel').textContent = mesLabel;
-
   const metaInput = document.getElementById('metaMensalInput');
   if(metaInput && document.activeElement !== metaInput){
     const metaAtual = lerMetaMensal();
     metaInput.value = metaAtual > 0 ? metaAtual : '';
   }
-
-  const mes = hist.filter(h=> new Date(h.data) >= startOfMonth);
-  // Aprovados do mês conta pela data de aprovação (não pela data em que o
-  // orçamento foi criado) — assim um orçamento negociado num mês e fechado
-  // no seguinte é contado no mês em que realmente fechou.
-  const aprovadosMes = hist.filter(h=> normStatus(h)==='aprovado' && dataConclusaoOrcamento(h) >= startOfMonth);
-  const abertosMes = mes.filter(h=> ['enviado','negociacao'].includes(normStatus(h)));
-  const valorNegociacao = abertosMes.reduce((s,h)=>s+(h.total||0),0);
-  const valorAprovado = aprovadosMes.reduce((s,h)=>s+(h.total||0),0);
-  const taxaConversao = mes.length ? (aprovadosMes.length/mes.length*100) : 0;
-
-  document.getElementById('desQtdEnviados').textContent = mes.length;
-  document.getElementById('desValorNegociacao').textContent = fmtBRL(valorNegociacao);
-  document.getElementById('desQtdAprovados').textContent = aprovadosMes.length;
-  document.getElementById('desValorAprovado').textContent = fmtBRL(valorAprovado);
-  document.getElementById('desTaxaConversao').textContent = taxaConversao.toFixed(1).replace('.',',') + '%';
-
+  renderDesempenhoMes();
   // Todos os orçamentos ainda em aberto (qualquer mês), com dias parado
   const abertos = calcularAbertos();
   const contatarHoje = abertos.filter(h=> h.atrasado);
@@ -5900,6 +6160,7 @@ function renderDesempenho(){
   }
 
   const wrapAbertos = document.getElementById('desAbertosList');
+  { const q = document.getElementById('desAbertosQtd'); if(q) q.textContent = abertos.length ? '(' + abertos.length + ')' : ''; }
   if(abertos.length===0){
     wrapAbertos.innerHTML = '<div class="empty-state">Nenhum orçamento em aberto no momento.</div>';
   } else {
@@ -6905,7 +7166,8 @@ document.getElementById('btnCopilotoOlho').addEventListener('click', ()=>{
 document.getElementById('metaMensalSalvar').addEventListener('click', ()=>{
   const val = Number(document.getElementById('metaMensalInput').value) || 0;
   salvarMetaMensal(val);
-  renderCopiloto();
+  renderCopiloto(); renderDesempenho();
+  { const d = document.getElementById('desMetaEditar'); if(d) d.open = false; }
   toast(val>0 ? 'Meta salva' : 'Meta removida');
 });
 
