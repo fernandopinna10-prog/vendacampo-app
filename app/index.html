@@ -1123,6 +1123,33 @@
     </div>
   </div>
 </div>
+<div class="modal-overlay" id="posVendaOverlay" style="display:none;">
+  <div class="modal-box">
+    <h3>📦 Pós-venda</h3>
+    <p class="page-sub" id="pvCliente" style="margin:0 0 8px;"></p>
+    <label for="pvPrevista">Previsão de entrega</label>
+    <input type="date" id="pvPrevista" style="width:100%;">
+    <div class="chip-row" id="pvChips">
+      <button type="button" class="chip" data-pv="3">+3 dias</button>
+      <button type="button" class="chip" data-pv="7">+7 dias</button>
+      <button type="button" class="chip" data-pv="15">+15 dias</button>
+      <button type="button" class="chip" data-pv="20">+20 dias</button>
+    </div>
+    <div id="pvEntregueBox">
+      <label for="pvEntregue">Entregue em</label>
+      <input type="date" id="pvEntregue" style="width:100%;">
+      <div class="chip-row">
+        <button type="button" class="chip" id="pvHoje">Hoje</button>
+        <button type="button" class="chip" id="pvNaoEntregue">Ainda não chegou</button>
+      </div>
+    </div>
+    <div class="info-note mb0">Na data prevista, o app pergunta se o pedido chegou. 15 dias depois da entrega, lembra de perguntar sobre o consumo. A recompra passa a contar da entrega.</div>
+    <div class="btn-row mt16">
+      <button class="btn btn-primary" id="pvOk" type="button" onclick="salvarPosVenda()">Salvar</button>
+      <button class="btn btn-ghost" id="pvCancel" type="button" onclick="fecharPosVenda()">Agora não</button>
+    </div>
+  </div>
+</div>
 <div class="modal-overlay" id="recompraOverlay" style="display:none;">
   <div class="modal-box">
     <h3>🔁 Previsão de recompra</h3>
@@ -1598,7 +1625,7 @@ if('serviceWorker' in navigator){
 /*<<<DATA:BRANDING_START>>>*/
 const BRANDING = {"empresa":"VendaCampo","subtitulo":"Vendas em campo","cor":"#f17909","logo":null,"apiUrl":"https://vendacampo-licenca.onrender.com"};
 /*<<<DATA:BRANDING_END>>>*/
-const APP_VERSION = "3.0.0";
+const APP_VERSION = "3.1.0";
 
 /* =====================================================================
    SESSÃO DO VENDEDOR — login individual conferido no servidor.
@@ -2010,10 +2037,22 @@ function renderHistHoje(){
   const retomar = calcularRetomadas().filter(h=>h._vencida);
   const lista = atrasados.map(h=>({h, txt:`${fmtBRL(h.total||0)} · ${h.diasPendente} dia(s) sem resposta`}))
     .concat(retomar.map(h=>({h, txt:`perdido · hora de retomar · potencial ${fmtBRL(valorPotencial(h))}`})))
+    .concat(calcularPosVenda().filter(x=>x._vencida).map(x=>({h:x.h, pv:x.tipo, txt:linhaPosVenda(x)})))
     .concat(calcularRecompras().filter(h=>h._vencida).map(h=>({h, rec:true, txt:`🔁 recompra · suplemento acaba ~${fmtDataISO(h.recompra.fim)}`})));
   if(!lista.length){ box.style.display = 'none'; box.innerHTML = ''; return; }
   box.style.display = '';
-  box.innerHTML = `<h3>🔔 Para retornar hoje <span style="font-weight:400;color:var(--ink-soft);">(${lista.length})</span></h3>` + lista.slice(0, 15).map(({h, txt, rec})=>{
+  box.innerHTML = `<h3>🔔 Para retornar hoje <span style="font-weight:400;color:var(--ink-soft);">(${lista.length})</span></h3>` + lista.slice(0, 20).map(({h, txt, rec, pv})=>{
+    if(pv){
+      const id = Number(h.id), waP = linkWaCliente(h.cliente, textoPosVenda(h, pv));
+      return `<div class="hist-item">
+      <div class="hi-main"><b>${esc(h.cliente.nome)}</b><span>Nº ${esc(formatarCodigo(h.numero))} · ${esc(txt)}</span></div>
+      ${waP ? `<a class="btn btn-primary btn-sm" href="${esc(waP)}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ''}
+      ${pv==='entrega' ? `<button class="btn btn-ghost btn-sm" onclick="marcarEntregue(${id})">✓ Entregue</button><button class="btn btn-ghost btn-sm" onclick="adiarEntrega(${id},3)">Ainda não (+3 dias)</button>`
+        : pv==='ativo' ? `<button class="btn btn-ghost btn-sm" onclick="posVendaRefazer(${id})">▶ Novo pedido</button><button class="btn btn-ghost btn-sm" onclick="posVendaFeito(${id},'ativo')">✓ Feito</button>`
+        : `<button class="btn btn-ghost btn-sm" onclick="posVendaFeito(${id},'${pv}')">✓ Feito</button>`}
+      <button class="btn btn-ghost btn-sm" onclick="lembrarNaAgenda(${id},'${pv}')">📅 Agenda</button>
+    </div>`;
+    }
     const wa = linkWaCliente(h.cliente, rec ? textoRecompra(h) : '');
     return `<div class="hist-item">
       <div class="hi-main"><b>${esc(h.cliente.nome)}</b><span>Nº ${esc(formatarCodigo(h.numero))} · ${esc(txt)}</span></div>
@@ -2682,13 +2721,24 @@ pacoteLinhasIniciar();
    ===================================================================== */
 const HIST_STORAGE_KEY = chaveRep('vendasapp_historico');
 function salvarHistoricoLocal(){
+  const ts = Date.now();
+  const json = JSON.stringify(state.history);
+  let okLocal = true;
   try{
-    localStorage.setItem(HIST_STORAGE_KEY, JSON.stringify(state.history));
+    localStorage.setItem(HIST_STORAGE_KEY, json);
+    localStorage.setItem(HIST_STORAGE_KEY + '_ts', String(ts));
   }catch(e){
-    // Armazenamento cheio ou indisponível (ex: navegação privada) — o app
-    // continua funcionando normalmente, só não persiste entre sessões.
-    console.warn('Não foi possível salvar o histórico no aparelho:', e);
-    if(typeof avisoArmazenamento === 'function') avisoArmazenamento('A memória do app neste aparelho está cheia e o último orçamento NÃO ficou guardado no histórico. Em Histórico, toque em "Exportar backup" e depois apague orçamentos antigos.');
+    // localStorage cheio: tira a cópia velha dele (o IndexedDB passa a valer)
+    okLocal = false;
+    try{ localStorage.removeItem(HIST_STORAGE_KEY); localStorage.setItem(HIST_STORAGE_KEY + '_ts', String(ts)); }catch(e2){}
+  }
+  if(typeof histIdbGravar === 'function'){
+    histIdbGravar(json, ts).then(okIdb=>{
+      if(!okLocal && !okIdb){
+        console.warn('Não foi possível salvar o histórico no aparelho');
+        if(typeof avisoArmazenamento === 'function') avisoArmazenamento('A memória do app neste aparelho está cheia e o último orçamento NÃO ficou guardado no histórico. Em Histórico, toque em "Exportar backup" e depois apague orçamentos antigos.');
+      }
+    });
   }
   renderCopiloto();
 }
@@ -2810,6 +2860,8 @@ function renderCopiloto(){
   { const recs = calcularRecompras(), recV = recs.filter(h=>h._vencida), recP = recs.filter(h=>!h._vencida && h.recompra.aviso <= somarDiasISO(15));
     recV.slice(0,3).forEach(h=> linhas.push(`🔁 <b>${esc(h.cliente.nome)}</b> — hora da recompra (o suplemento acaba por volta de ${fmtDataISO(h.recompra.fim)})`));
     if(recV.length>3) linhas.push(`🔁 e mais ${recV.length-3} cliente(s) para recompra — <a href="#" onclick="showView('historico');return false;" style="color:var(--brand-dark);font-weight:700;">ver todos</a>`);
+    const pvV = calcularPosVenda().filter(x=>x._vencida);
+    if(pvV.length>0) linhas.push(`📦 ${pvV.length} contato${pvV.length>1?'s':''} de pós-venda para hoje — <a href="#" onclick="showView('historico');return false;" style="color:var(--brand-dark);font-weight:700;">ver</a>`);
     if(recP.length>0) linhas.push(`🗓️ ${recP.length} recompra${recP.length>1?'s':''} chegando nos próximos 15 dias`); }
   if(retomadasProx.length>0) linhas.push(`🗓️ ${retomadasProx.length} retomada${retomadasProx.length>1?'s':''} agendada${retomadasProx.length>1?'s':''} nos próximos 7 dias`);
   const metaTon = lerMetaMensal();
@@ -2850,6 +2902,69 @@ function carregarHistoricoLocal(){
   }
 }
 carregarHistoricoLocal();
+/* Histórico também no IndexedDB, que cabe centenas de MB (o localStorage guarda uns 5 MB).
+   O localStorage continua como cópia rápida enquanto couber; se encher, o IndexedDB vira a fonte. */
+const HIST_TS_KEY = HIST_STORAGE_KEY + '_ts';
+const HIST_IDB_NOME = 'vendacampo', HIST_IDB_LOJA = 'historico';
+let histIdbPromessa = null, histIdbPronto = false;
+function histIdbAbrir(){
+  if(histIdbPromessa) return histIdbPromessa;
+  histIdbPromessa = new Promise(ok=>{
+    try{
+      if(!('indexedDB' in window) || !window.indexedDB) return ok(null);
+      const rq = indexedDB.open(HIST_IDB_NOME, 1);
+      rq.onupgradeneeded = ()=>{ try{ const db = rq.result; if(!db.objectStoreNames.contains(HIST_IDB_LOJA)) db.createObjectStore(HIST_IDB_LOJA); }catch(e){} };
+      rq.onsuccess = ()=>ok(rq.result);
+      rq.onerror = ()=>ok(null);
+      rq.onblocked = ()=>ok(null);
+    }catch(e){ ok(null); }
+  });
+  return histIdbPromessa;
+}
+function histIdbGravar(json, ts){
+  return histIdbAbrir().then(db=>{
+    if(!db) return false;
+    return new Promise(ok=>{
+      try{
+        const tx = db.transaction(HIST_IDB_LOJA, 'readwrite');
+        tx.objectStore(HIST_IDB_LOJA).put({ts, json}, HIST_STORAGE_KEY);
+        tx.oncomplete = ()=>ok(true); tx.onerror = ()=>ok(false); tx.onabort = ()=>ok(false);
+      }catch(e){ ok(false); }
+    });
+  });
+}
+function histIdbLer(){
+  return histIdbAbrir().then(db=>{
+    if(!db) return null;
+    return new Promise(ok=>{
+      try{
+        const rq = db.transaction(HIST_IDB_LOJA, 'readonly').objectStore(HIST_IDB_LOJA).get(HIST_STORAGE_KEY);
+        rq.onsuccess = ()=>ok(rq.result || null); rq.onerror = ()=>ok(null);
+      }catch(e){ ok(null); }
+    });
+  });
+}
+// Ao abrir: confere o IndexedDB e junta sem perder nada (orçamento novo desta sessão fica)
+function histSincronizarIdb(){
+  const sessao = state.history.slice();
+  let tsLocal = 0, temLocal = false;
+  try{ tsLocal = Number(localStorage.getItem(HIST_TS_KEY)) || 0; temLocal = localStorage.getItem(HIST_STORAGE_KEY) !== null; }catch(e){}
+  return histIdbLer().then(reg=>{
+    histIdbPronto = true;
+    let dadosIdb = null;
+    if(reg && typeof reg.json === 'string'){ try{ const d = JSON.parse(reg.json); if(Array.isArray(d)) dadosIdb = d; }catch(e){} }
+    if(!dadosIdb){ if(state.history.length) salvarHistoricoLocal(); return; }   // primeira vez: copia para o IndexedDB
+    if(temLocal && tsLocal >= (reg.ts||0)) return;                               // o localStorage está em dia
+    const porId = new Map(dadosIdb.map(h=>[h.id, h]));
+    // o que já estava na tela (sessão atual ou cópia local) entra por cima, sem apagar nada do IndexedDB
+    (temLocal ? sessao.filter(h=>!porId.has(h.id)) : state.history).forEach(h=>porId.set(h.id, h));
+    const tempo = h=>{ const t = Date.parse(h.data); return isNaN(t) ? 0 : t; };
+    state.history = [...porId.values()].sort((a,b)=>tempo(b)-tempo(a));
+    salvarHistoricoLocal();
+    try{ renderHistorico(); renderDesempenho(); }catch(e){}
+  });
+}
+histSincronizarIdb();
 // renderCopiloto() é chamado lá no fim do script (depois de STATUS_INFO
 // e normStatus estarem definidos) e também toda vez que salvarHistoricoLocal() roda.
 
@@ -5352,7 +5467,8 @@ function setHistStatus(id, novoStatus){
   renderHistorico();
   renderDesempenho();
   renderCopiloto();
-  if(novoStatus === 'aprovado' && !h.recompra && recompraItensDe(h).length) abrirRecompra(id);
+  if(novoStatus === 'aprovado' && !h.posVenda) abrirPosVenda(id, true);
+  else if(novoStatus === 'aprovado' && !h.recompra && recompraItensDe(h).length) abrirRecompra(id);
 }
 /* ---------- Recompra: quando o suplemento do cliente deve acabar ----------
    Duração = sacos × peso do saco ÷ (cabeças × consumo por cabeça/dia).
@@ -5396,7 +5512,7 @@ function abrirRecompra(id){
   if(!itens.length){ toast('Este orçamento não tem suplementos para prever a recompra'); return; }
   recompraCtx = {id};
   const salvo = (h.recompra && h.recompra.itens) || [];
-  document.getElementById('recCliente').textContent = `${h.cliente.nome} · fechado em ${dataConclusaoOrcamento(h).toLocaleDateString('pt-BR')}`;
+  document.getElementById('recCliente').textContent = `${h.cliente.nome} · conta a partir de: ${recompraBaseTxt(h)}`;
   document.getElementById('recItens').innerHTML = itens.map(it=>{
     const s = salvo.find(x=>x.cod===it.cod) || recompraSugestao(h, it);
     const kg = Number(it.qty)*Number(it.peso);
@@ -5424,7 +5540,7 @@ function recompraLerItens(){
 function recompraAtualizar(){
   if(!recompraCtx) return;
   const h = state.history.find(x=>x.id===recompraCtx.id); if(!h) return;
-  const base = dataConclusaoOrcamento(h);
+  const base = recompraBase(h);
   recompraLerItens().forEach(r=>{
     const out = r.el.querySelector('.rec-dur');
     if(r.dias===null){ out.textContent = 'Informe cabeças e consumo para calcular quanto tempo dura.'; return; }
@@ -5438,7 +5554,7 @@ function salvarRecompra(){
   if(!h){ fecharRecompra(); return; }
   const itens = recompraLerItens().filter(r=>r.dias!==null);
   if(!itens.length){ toast('Informe cabeças e consumo de pelo menos um produto'); return; }
-  const base = dataConclusaoOrcamento(h);
+  const base = recompraBase(h);
   const fim = new Date(base); fim.setDate(fim.getDate()+Math.min(...itens.map(r=>r.dias)));
   const aviso = new Date(fim); aviso.setDate(aviso.getDate()-RECOMPRA_ANTECEDENCIA);
   h.recompra = {
@@ -5491,6 +5607,118 @@ function recompraRefazer(id){
   const h = state.history.find(x=>x.id===id);
   if(h && h.recompra){ h.recompra.contatoEm = new Date().toISOString(); salvarHistoricoLocal(); }
   reabrirComoNovo(id);
+}
+
+/* ---------- Pós-venda: entrega prevista → "chegou?" → 15 dias: consumo → recompra (da entrega) → 90 dias ---------- */
+let pvCtx = null;
+const POSVENDA_TIPOS = {
+  entrega: {icone:'📦', agenda:'confirmar a entrega'},
+  consumo: {icone:'🐂', agenda:'consumo no cocho'},
+  ativo:   {icone:'🔄', agenda:'programar o próximo pedido'},
+};
+function dataDeISO(iso){ const [y,m,d] = String(iso).slice(0,10).split('-').map(Number); return new Date(y, m-1, d); }
+function isoMais(iso, dias){ const d = dataDeISO(iso); d.setDate(d.getDate()+dias); return isoDeData(d); }
+function produtosCurto(h){ const n = (h.itens||[]).map(it=>it.nome); return n.slice(0,3).join(', ') + (n.length>3 ? '…' : ''); }
+// A recompra conta a partir da entrega (ou da previsão de entrega; sem ela, da aprovação)
+function recompraBase(h){
+  const pv = h.posVenda;
+  if(pv && pv.entregueEm) return dataDeISO(pv.entregueEm);
+  if(pv && pv.entregaPrevista) return dataDeISO(pv.entregaPrevista);
+  return dataConclusaoOrcamento(h);
+}
+function recompraBaseTxt(h){
+  const pv = h.posVenda;
+  if(pv && pv.entregueEm) return 'entregue em ' + fmtDataISO(pv.entregueEm);
+  if(pv && pv.entregaPrevista) return 'entrega prevista para ' + fmtDataISO(pv.entregaPrevista);
+  return 'fechado em ' + dataConclusaoOrcamento(h).toLocaleDateString('pt-BR');
+}
+function recompraRecalcular(h){
+  const r = h.recompra;
+  if(!r || !Array.isArray(r.itens) || !r.itens.length || r.contatoEm) return;
+  const dias = Math.min(...r.itens.map(i=>Number(i.dias)||0));
+  const fim = recompraBase(h); fim.setDate(fim.getDate()+dias);
+  const aviso = new Date(fim); aviso.setDate(aviso.getDate()-RECOMPRA_ANTECEDENCIA);
+  r.fim = isoDeData(fim); r.aviso = isoDeData(aviso);
+}
+function abrirPosVenda(id, depois){
+  const h = state.history.find(x=>x.id===id);
+  if(!h) return;
+  pvCtx = {id, depois: !!depois};
+  const pv = h.posVenda || {};
+  document.getElementById('pvCliente').textContent = `${h.cliente.nome} · ${formatarCodigo(h.numero)} · ${fmtBRL(h.total||0)}${pesoKgDoOrcamento(h)>0 ? ' · ' + fmtTon(pesoKgDoOrcamento(h)) : ''}`;
+  document.getElementById('pvPrevista').value = pv.entregaPrevista || isoMais(hojeISO(), 7);
+  document.getElementById('pvEntregue').value = pv.entregueEm || '';
+  document.getElementById('pvEntregueBox').style.display = h.posVenda ? '' : 'none';
+  document.getElementById('posVendaOverlay').style.display = 'flex';
+}
+function fecharPosVenda(){
+  document.getElementById('posVendaOverlay').style.display = 'none';
+  const c = pvCtx; pvCtx = null;
+  if(c && c.depois){ const h = state.history.find(x=>x.id===c.id); if(h && !h.recompra && recompraItensDe(h).length) abrirRecompra(c.id); }
+}
+function salvarPosVenda(){
+  if(!pvCtx) return;
+  const h = state.history.find(x=>x.id===pvCtx.id);
+  if(!h){ fecharPosVenda(); return; }
+  const prev = document.getElementById('pvPrevista').value, ent = document.getElementById('pvEntregue').value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(prev) && !/^\d{4}-\d{2}-\d{2}$/.test(ent)){ toast('Informe a previsão de entrega'); return; }
+  const antes = h.posVenda || {};
+  h.posVenda = {entregaPrevista: prev || antes.entregaPrevista || null, entregueEm: ent || null, contatos: antes.contatos || {}};
+  recompraRecalcular(h);
+  salvarHistoricoLocal();
+  renderHistorico(); renderCopiloto();
+  toast(ent ? 'Entrega registrada em ' + fmtDataISO(ent) : 'Pós-venda: o app pergunta se chegou em ' + fmtDataISO(prev));
+  fecharPosVenda();
+}
+function marcarEntregue(id){
+  const h = state.history.find(x=>x.id===id);
+  if(!h) return;
+  h.posVenda = Object.assign({contatos:{}}, h.posVenda || {}, {entregueEm: hojeISO()});
+  recompraRecalcular(h);
+  salvarHistoricoLocal(); renderHistorico(); renderCopiloto();
+  toast('Entrega registrada hoje. Se foi outro dia, ajuste em ⋯ Mais → Pós-venda');
+}
+function adiarEntrega(id, dias){
+  const h = state.history.find(x=>x.id===id);
+  if(!h || !h.posVenda) return;
+  h.posVenda.entregaPrevista = isoMais(hojeISO(), dias);
+  salvarHistoricoLocal(); renderHistorico(); renderCopiloto();
+  toast('O app pergunta de novo em ' + fmtDataISO(h.posVenda.entregaPrevista));
+}
+function posVendaFeito(id, tipo){
+  const h = state.history.find(x=>x.id===id);
+  if(!h || !h.posVenda) return;
+  if(!h.posVenda.contatos) h.posVenda.contatos = {};
+  h.posVenda.contatos[tipo] = {feitoEm: new Date().toISOString()};
+  salvarHistoricoLocal(); renderHistorico(); renderCopiloto();
+  toast('Contato de pós-venda registrado');
+}
+function posVendaRefazer(id){ posVendaFeito(id, 'ativo'); reabrirComoNovo(id); }
+// Contatos de pós-venda (vencidos e futuros) dos pedidos aprovados com pós-venda
+function calcularPosVenda(){
+  const hoje = hojeISO(), out = [];
+  const ultima = {};
+  state.history.forEach(h=>{ if(normStatus(h)==='aprovado'){ const k = chaveCliente(h.cliente), t = dataConclusaoOrcamento(h).getTime(); if(!(ultima[k] >= t)) ultima[k] = t; } });
+  state.history.forEach(h=>{
+    if(normStatus(h)!=='aprovado' || !h.posVenda) return;
+    const pv = h.posVenda, c = pv.contatos || {};
+    if(!pv.entregueEm){ if(pv.entregaPrevista) out.push({h, tipo:'entrega', quando: pv.entregaPrevista}); return; }
+    if(!c.consumo) out.push({h, tipo:'consumo', quando: isoMais(pv.entregueEm, 15)});
+    const comprouDepois = ultima[chaveCliente(h.cliente)] > dataConclusaoOrcamento(h).getTime();
+    if(!(h.recompra && h.recompra.fim) && !c.ativo && !comprouDepois) out.push({h, tipo:'ativo', quando: isoMais(pv.entregueEm, 90)});
+  });
+  return out.map(x=>Object.assign(x, {_vencida: x.quando <= hoje})).sort((a,b)=>a.quando.localeCompare(b.quando));
+}
+function textoPosVenda(h, tipo){
+  if(tipo==='entrega') return `Olá, ${h.cliente.nome}! Tudo bem? Passando para confirmar se o pedido ${formatarCodigo(h.numero)} chegou certinho. Qualquer coisa, estou à disposição.`;
+  if(tipo==='consumo') return `Olá, ${h.cliente.nome}! Tudo bem? Já faz uns 15 dias que chegou o pedido (${produtosCurto(h)}). Como está o consumo no cocho? Se precisar, te ajudo a ajustar.`;
+  return `Olá, ${h.cliente.nome}! Tudo bem? Faz uns 3 meses do último pedido (${produtosCurto(h)}). Vamos programar o próximo para não faltar?`;
+}
+function linhaPosVenda(x){
+  const h = x.h, pv = h.posVenda;
+  if(x.tipo==='entrega') return `📦 entrega prevista ${fmtDataISO(pv.entregaPrevista)} — o pedido chegou?`;
+  if(x.tipo==='consumo') return `🐂 entregue em ${fmtDataISO(pv.entregueEm)} — como está o consumo?`;
+  return `🔄 90 dias da entrega — programar o próximo pedido`;
 }
 /* ---------- Clientes: quem já comprou e quando volta a comprar ---------- */
 let clientesAberto = false;
@@ -5894,6 +6122,7 @@ function cartaoHistorico(h){
   if(['enviado','negociacao'].includes(status)){ const v = vencimentoRetorno(h); tags.push(`<span class="tag-prazo ${Date.now()>=v?'atrasado':''}">${textoPrazoRetorno(v)}</span>`); }
   if(status==='perdido') tags.push(`<span class="tag-prazo">${rotuloMotivo(h.motivoPerda)}${h.retomarEm ? ' · 🔔 retomar '+fmtDataISO(h.retomarEm) : ''}${h.retomadaComo ? ' · ↻ retomado' : ''}</span>`);
   else if(h.retomadaDe) tags.push('<span class="tag-prazo">↻ retomada</span>');
+  if(status==='aprovado' && h.posVenda) tags.push(`<span class="tag-prazo">${h.posVenda.entregueEm ? '📦 entregue ' + fmtDataISO(h.posVenda.entregueEm) : '📦 entrega prev. ' + fmtDataISO(h.posVenda.entregaPrevista)}</span>`);
   if(status==='aprovado' && h.recompra && h.recompra.fim) tags.push(`<span class="tag-prazo">🔁 recompra ${fmtDataISO(h.recompra.aviso)}${h.recompra.contatoEm ? ' · ✓' : ''}</span>`);
   const termLabel = (h.itens||[]).some(it=>it.linha) ? 'Condições por linha' : (TERMS.find(t=>t.key===h.term)?.label||'—');
   const nItens = (h.itens||[]).length;
@@ -5925,6 +6154,7 @@ function cartaoHistorico(h){
       <div class="hc-mais">
         <button class="btn btn-ghost btn-sm" onclick="toggleHistDetail(${id})">👁️ Itens</button>
         <button class="btn ${h.quente?'btn-primary':'btn-ghost'} btn-sm" onclick="toggleQuente(${id})">${h.quente?'🔥 Quente':'☆ Marcar quente'}</button>
+        ${status==='aprovado' ? `<button class="btn btn-ghost btn-sm" onclick="abrirPosVenda(${id})">📦 Pós-venda</button>` : ''}
         ${status==='aprovado' && recompraItensDe(h).length ? `<button class="btn btn-ghost btn-sm" onclick="abrirRecompra(${id})">🔁 Recompra</button>` : ''}
         ${(['enviado','negociacao'].includes(status) || (status==='perdido' && h.retomarEm)) ? `<button class="btn btn-ghost btn-sm" onclick="lembrarNaAgenda(${id})">📅 Agenda</button>` : ''}
         <button class="btn btn-danger btn-sm" onclick="deleteHist(${id})">Excluir</button>
@@ -5956,6 +6186,9 @@ function deleteHist(id){
   renderHistorico();
   renderDesempenho();
 }
+document.getElementById('pvChips').addEventListener('click', e=>{ const b = e.target.closest('[data-pv]'); if(b) document.getElementById('pvPrevista').value = isoMais(hojeISO(), Number(b.dataset.pv)); });
+document.getElementById('pvHoje').addEventListener('click', ()=>{ document.getElementById('pvEntregue').value = hojeISO(); });
+document.getElementById('pvNaoEntregue').addEventListener('click', ()=>{ document.getElementById('pvEntregue').value = ''; });
 document.getElementById('histSearch').addEventListener('input', ()=>{ histLimite = HIST_PAGINA; renderHistorico(); });
 function limparTodoHistorico(){
   if(state.history.length===0){ alert('Não há orçamentos salvos no histórico.'); return; }
@@ -6209,7 +6442,7 @@ document.getElementById('btnExportCsv').addEventListener('click', ()=>{
     if(/^[=+\-@\t\r]/.test(s)) s = "'" + s;   // texto não vira fórmula no Excel
     return /[",\n;]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s;
   };
-  const header = ['Data','Cliente','Cidade','Vendedor','Status','Condição de pagamento','Qtd itens','Produtos','Desconto efetivo %','Comissão %','Total produto (sem frete)','Frete','Total cliente','Ciclo da venda','Motivo da perda','Retomar em','Recompra (aviso)','Suplemento acaba em'];
+  const header = ['Data','Cliente','Cidade','Vendedor','Status','Condição de pagamento','Qtd itens','Produtos','Desconto efetivo %','Comissão %','Total produto (sem frete)','Frete','Total cliente','Ciclo da venda','Motivo da perda','Retomar em','Recompra (aviso)','Suplemento acaba em','Entrega prevista','Entregue em'];
   const rows = state.history.map(h=>{
     const dt = new Date(h.data).toLocaleString('pt-BR');
     const termLabel = Array.isArray(h.linhasResumo) && h.linhasResumo.length
@@ -6235,6 +6468,8 @@ document.getElementById('btnExportCsv').addEventListener('click', ()=>{
       h.retomarEm ? fmtDataISO(h.retomarEm) : '',
       (h.recompra && h.recompra.aviso) ? fmtDataISO(h.recompra.aviso) : '',
       (h.recompra && h.recompra.fim) ? fmtDataISO(h.recompra.fim) : '',
+      (h.posVenda && h.posVenda.entregaPrevista) ? fmtDataISO(h.posVenda.entregaPrevista) : '',
+      (h.posVenda && h.posVenda.entregueEm) ? fmtDataISO(h.posVenda.entregueEm) : '',
     ].map(csvEscape).join(',');
   });
   const csv = '﻿' + header.map(csvEscape).join(',') + '\n' + rows.join('\n');
@@ -7087,7 +7322,12 @@ document.getElementById('rpNovo').addEventListener('click', ()=>{
    Android: abre o Google Agenda já preenchido. iPhone e computador: baixa um
    arquivo de agenda (.ics), que o celular oferece para incluir na agenda.
    ===================================================================== */
-function inicioLembrete(h){
+function inicioLembrete(h, tipo){
+  if(tipo && POSVENDA_TIPOS[tipo]){
+    const x = calcularPosVenda().find(x=>x.h.id===h.id && x.tipo===tipo);
+    if(x){ const d = dataDeISO(x.quando); d.setHours(9,0,0,0); if(d.getTime() > Date.now()) return d; }
+    return new Date(Date.now() + 30*60*1000);
+  }
   if(normStatus(h) === 'perdido' && /^\d{4}-\d{2}-\d{2}/.test(String(h.retomarEm || ''))){
     const [y, m, d] = String(h.retomarEm).slice(0, 10).split('-').map(Number);
     return new Date(y, m - 1, d, 9, 0, 0);
@@ -7096,12 +7336,12 @@ function inicioLembrete(h){
   if(isNaN(t.getTime()) || t.getTime() < Date.now()) t = new Date(Date.now() + 30*60*1000);
   return t;
 }
-function dadosLembrete(h){
-  const ini = inicioLembrete(h), fim = new Date(ini.getTime() + 30*60*1000);
+function dadosLembrete(h, tipo){
+  const ini = inicioLembrete(h, tipo), fim = new Date(ini.getTime() + 30*60*1000);
   const cod = formatarCodigo(h.numero);
   let tel = String((h.cliente && h.cliente.tel) || '').replace(/\D/g, '');
   if(tel.length === 13 && tel.startsWith('55')) tel = tel.slice(2);
-  const titulo = 'Retorno: ' + ((h.cliente && h.cliente.nome) || 'cliente') + ' (' + cod + ')';
+  const titulo = (tipo && POSVENDA_TIPOS[tipo] ? 'Pós-venda (' + POSVENDA_TIPOS[tipo].agenda + '): ' : 'Retorno: ') + ((h.cliente && h.cliente.nome) || 'cliente') + ' (' + cod + ')';
   const detalhes = [
     'Orçamento ' + cod + ' de ' + fmtBRL(h.total || 0),
     h.cliente && h.cliente.cidade ? 'Cidade: ' + h.cliente.cidade : '',
@@ -7112,8 +7352,8 @@ function dadosLembrete(h){
   return {ini, fim, titulo, detalhes, cod};
 }
 function dataAgenda(d){ return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }
-function textoIcs(h){
-  const L = dadosLembrete(h);
+function textoIcs(h, tipo){
+  const L = dadosLembrete(h, tipo);
   const e = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//VendaCampo//PT-BR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
     'BEGIN:VEVENT', 'UID:vendacampo-' + Number(h.id) + '-' + L.ini.getTime() + '@vendacampo', 'DTSTAMP:' + dataAgenda(new Date()),
@@ -7121,19 +7361,19 @@ function textoIcs(h){
     'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + e(L.titulo), 'TRIGGER:-PT15M', 'END:VALARM',
     'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
 }
-function linkGoogleAgenda(h){
-  const L = dadosLembrete(h);
+function linkGoogleAgenda(h, tipo){
+  const L = dadosLembrete(h, tipo);
   return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(L.titulo) +
     '&dates=' + dataAgenda(L.ini) + '/' + dataAgenda(L.fim) + '&details=' + encodeURIComponent(L.detalhes);
 }
-function lembrarNaAgenda(id){
+function lembrarNaAgenda(id, tipo){
   const h = state.history.find(x=>Number(x.id) === Number(id));
   if(!h){ toast('Orçamento não encontrado no histórico'); return; }
   if(/Android/i.test(navigator.userAgent)){
-    window.open(linkGoogleAgenda(h), '_blank');
+    window.open(linkGoogleAgenda(h, tipo), '_blank');
     return;
   }
-  const blob = new Blob([textoIcs(h)], {type: 'text/calendar;charset=utf-8'});
+  const blob = new Blob([textoIcs(h, tipo)], {type: 'text/calendar;charset=utf-8'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = 'retorno_' + String(dadosLembrete(h).cod).replace(/[^A-Za-z0-9-]/g, '') + '.ics';
