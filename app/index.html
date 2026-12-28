@@ -1646,7 +1646,7 @@ if('serviceWorker' in navigator){
 /*<<<DATA:BRANDING_START>>>*/
 const BRANDING = {"empresa":"VendaCampo","subtitulo":"Vendas em campo","cor":"#f17909","logo":null,"apiUrl":"https://vendacampo-licenca.onrender.com"};
 /*<<<DATA:BRANDING_END>>>*/
-const APP_VERSION = "3.3.0";
+const APP_VERSION = "3.3.1";
 
 /* =====================================================================
    SESSÃO DO VENDEDOR — login individual conferido no servidor.
@@ -3542,8 +3542,9 @@ function renderCatalog(){
   renderLinhaTabs();
   renderInicioOrc();
   atualizarBarraTotal();
+  const achadosBusca = q ? new Set(buscarProdutos(catalogoProdutos(), q).map(p=>p.cod)) : null;
   let filtered = catalogoProdutos().filter(p=>{
-    const matchQ = !q || p.nome.toLowerCase().includes(q) || p.cod.toLowerCase().includes(q);
+    const matchQ = !q || achadosBusca.has(p.cod);
     const matchC = !cf || p.cat===cf;
     return matchQ && matchC;
   });
@@ -7551,17 +7552,53 @@ function rpEscolherCidade(cidade){
 }
 document.getElementById('rpNome').addEventListener('input', rpSyncCliente);
 document.getElementById('rpTel').addEventListener('input', rpSyncCliente);
-document.getElementById('rpBusca').addEventListener('input', e=>{
-  const q = normalizaTxt(e.target.value.trim());
+/* ---------- 3.3.1: busca de produtos ----------
+   Palavras em qualquer ordem, sem acento, com grafias parecidas (brisanta = Brizantha,
+   braquiária = Brach.) e, se nada bater, tolera uma letra errada. */
+function buscaDobrar(t){
+  return normalizaTxt(t).replace(/(\d),(?=\d)/g,'$1.').replace(/([a-z])[-\s]?(?=\d)/g,'$1').replace(/[^a-z0-9.]+/g,' ').replace(/\.(?!\d)/g,' ')
+    .replace(/encrust/g,'incrust').replace(/ch|qu|q/g,'k').replace(/c(?=[eiy])/g,'s').replace(/c/g,'k').replace(/th/g,'t').replace(/ph/g,'f').replace(/z/g,'s').replace(/y/g,'i').replace(/\bh/g,'').replace(/([a-z])\1/g,'$1').trim();
+}
+function buscaTexto(p){
+  let x = p.nome + ' ' + p.cod + ' ' + (p.cat||'');
+  if(/\bbrach\b/i.test(p.nome)) x += ' brachiaria braquiaria';
+  if(/\bbriz\b/i.test(p.nome)) x += ' brizantha brizantao';
+  if(p.linha === 'sementes') x += ' semente capim';
+  if(p.linha === 'medicamentos') x += ' medicamento remedio';
+  return buscaDobrar(x);
+}
+function buscaPalavras(q){
+  const todas = buscaDobrar(q).split(' ').filter(Boolean), uteis = todas.filter(w=>!['de','da','do','das','dos','kom','para','e'].includes(w));
+  return (uteis.length ? uteis : todas)
+    .map(w=> /\d/.test(w) || w.length < 5 ? w : w.replace(/s$/,'').replace(/[aeiou]$/,''));   // incrustado = incrustada
+}
+function buscaErroLetra(a, b){   // no máximo 1 letra trocada, a mais ou a menos
+  if(Math.abs(a.length-b.length) > 1) return false;
+  let i = 0; while(i < a.length && i < b.length && a[i] === b[i]) i++;
+  return a.slice(i+1) === b.slice(i+1) || a.slice(i) === b.slice(i+1) || a.slice(i+1) === b.slice(i);
+}
+function buscarProdutos(lista, q){
+  const ps = buscaPalavras(q);
+  if(!ps.length) return [];
+  const itens = lista.map(p=>({p, t:buscaTexto(p)}));
+  const certo = itens.filter(x=>ps.every(w=>x.t.includes(w)));
+  if(certo.length) return certo.map(x=>x.p);
+  return itens.filter(x=>{ const pal = x.t.split(' '); return ps.every(w=>x.t.includes(w) || (w.length >= 4 && !/\d/.test(w) && pal.some(v=>[w.length-1, w.length, w.length+1].some(n=>v.length >= n && buscaErroLetra(w, v.slice(0,n)))))); }).map(x=>x.p);
+}
+let rpBuscaTodos = false;
+function rpBuscarMais(){ rpBuscaTodos = true; rpBuscaRender(); }
+function rpBuscaRender(){
+  const v = document.getElementById('rpBusca').value.trim();
   const box = document.getElementById('rpSugestoes');
-  if(q.length < 2){ box.innerHTML = ''; return; }
-  const achados = PRODUCTS.concat(linhaTodosProdutos()).filter(p=>normalizaTxt(p.nome + ' ' + p.cod + ' ' + (p.cat||'')).includes(q)).slice(0, 8);
+  if(v.length < 2){ box.innerHTML = ''; return; }
+  const todos = buscarProdutos(PRODUCTS.concat(linhaTodosProdutos()), v), achados = rpBuscaTodos ? todos : todos.slice(0, 8);
   box.innerHTML = achados.length ? achados.map(p=>`
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);">
       <div><div style="font-weight:700;">${esc(p.nome)}</div><div style="font-size:12.5px;color:var(--ink-soft);">${esc(p.cod)} · ${p.linha ? LINHA_ICONE[p.linha]+' '+esc(detalheProduto(p))+' · '+esc(precoUnitTxt(p, precoCatalogo(p))) : p.peso+' Kg · '+fmtBRL(precoItem(p))}</div></div>
       <button type="button" class="btn btn-primary btn-sm" onclick="rpAdicionar(${jsArg(p.cod)})">+ Adicionar</button>
-    </div>`).join('') : '<div class="empty-state">Nenhum produto encontrado.</div>';
-});
+    </div>`).join('') + (todos.length > achados.length ? `<button type="button" class="btn btn-ghost btn-block mt8" onclick="rpBuscarMais()">Ver mais ${todos.length - achados.length} produto(s)</button>` : '') : '<div class="empty-state">Nenhum produto encontrado. Tente só uma parte do nome ou o código.</div>';
+}
+document.getElementById('rpBusca').addEventListener('input', ()=>{ rpBuscaTodos = false; rpBuscaRender(); });
 document.getElementById('rpCidade').addEventListener('input', e=>{
   const q = normalizaTxt(e.target.value.trim());
   const box = document.getElementById('rpCidades');
