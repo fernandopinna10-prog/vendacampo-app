@@ -447,6 +447,12 @@
   details.des-sec > summary::after{content:' ▾';color:var(--ink-soft);}
   details.des-sec[open] > summary::after{content:' ▴';}
   .btn-block{white-space:normal;}
+  .cli-lista:not(:empty){border:1px solid #dfe2e8;border-radius:12px;margin-top:6px;overflow:hidden;background:#fff;}
+  .cli-tit{font-size:11.5px;font-weight:700;color:var(--ink-soft);padding:8px 12px 4px;}
+  .cli-op{display:block;width:100%;text-align:left;border:0;border-top:1px solid #dfe2e8;background:#fff;padding:10px 12px;min-height:46px;font:inherit;color:var(--ink);cursor:pointer;}
+  .cli-op b{display:block;font-size:14.5px;} .cli-op span{display:block;font-size:12.5px;color:var(--ink-soft);}
+  .cli-limpar{font-size:13px;font-weight:700;color:var(--brand-dark);}
+  #rpCliInfo:empty{display:none;} #rpCliInfo{font-size:12.5px;font-weight:600;color:#1c7a3e;margin-top:8px;}
   .subnav{display:none;}
   @media (max-width:860px){
     .subnav.on{display:flex !important;gap:4px;background:#e9ebef;border-radius:12px;padding:4px;margin:0 0 14px;}
@@ -703,6 +709,7 @@
           <div><label for="rpNome">Cliente / Fazenda</label><input type="text" id="rpNome" placeholder="Ex: João / Fazenda Boa Vista" autocomplete="off"></div>
           <div><label for="rpTel">Telefone / WhatsApp</label><input type="tel" id="rpTel" inputmode="tel" placeholder="(77) 90000-0000" autocomplete="off"></div>
         </div>
+        <div id="rpCliInfo"></div>
       </div>
       <div class="card">
         <h3>Produtos</h3>
@@ -1088,7 +1095,6 @@
 </div>
 
 <!-- Mobile tab bar -->
-<datalist id="clientesLista"></datalist>
 <div class="tabbar">
   <button class="active" data-view="catalogo">🏠<span>Início</span></button>
   <button data-grupo="orcamento">🧾<span>Orçamento</span></button>
@@ -1638,7 +1644,7 @@ if('serviceWorker' in navigator){
 /*<<<DATA:BRANDING_START>>>*/
 const BRANDING = {"empresa":"VendaCampo","subtitulo":"Vendas em campo","cor":"#f17909","logo":null,"apiUrl":"https://vendacampo-licenca.onrender.com"};
 /*<<<DATA:BRANDING_END>>>*/
-const APP_VERSION = "3.2.0";
+const APP_VERSION = "3.2.1";
 
 /* =====================================================================
    SESSÃO DO VENDEDOR — login individual conferido no servidor.
@@ -5477,6 +5483,7 @@ function salvarOrcamentoAtual(envio){
     frete: r.frete,
     comFrete: r.comFrete,
     freteModo: state.freteModo,
+    freteCidade: state.freteModo === 'tabela' ? state.freteCidade : '',
     freteValor: state.freteValor,
     freteItem: state.freteModo === 'saco' ? limparFreteItem(state.freteItem) : {},
     totalProduto: r.totalProduto,
@@ -6000,6 +6007,8 @@ function reabrirComoNovo(id){
   if(['tabela','saco','fixo','0','retira'].includes(h.freteModo)) state.freteModo = h.freteModo;
   if(h.freteValor != null) state.freteValor = Number(h.freteValor) || 0;
   state.freteItem = limparFreteItem(h.freteItem);
+  state.freteCidade = cidadeDaTabelaFrete(h.freteCidade) || cidadeDaTabelaFrete(h.cliente.cidade);
+  freteCidadeSel.value = state.freteCidade;
   state.linhas = limparLinhasCfg(h.linhasCfg);
   // Preço e comissão combinados, e quem autorizou, valiam só para aquele pedido: não passam para o novo
   state.precoComb = {}; state.precoFinal = {}; state.comissaoComb = {};
@@ -6013,6 +6022,7 @@ function reabrirComoNovo(id){
   document.getElementById('cliNome').value = h.cliente.nome==='Cliente não informado' ? '' : h.cliente.nome;
   document.getElementById('cliCidade').value = h.cliente.cidade||'';
   document.getElementById('cliTel').value = h.cliente.tel||'';
+  clienteAuto = {nome:h.cliente.nome, tel:h.cliente.tel||'', cidade:h.cliente.cidade||'', frete:state.freteCidade};
 
   renderOrcamento(); renderDescontoExtra(); renderCatalog(); toggleFreteUI();
   showView('orcamento');
@@ -7297,31 +7307,103 @@ function clientesConhecidos(){
     const c = h.cliente || {}, k = textoNome(c.nome);
     if(!k || k==='cliente nao informado') return;
     const j = m.get(k);
-    if(!j) m.set(k, {nome:c.nome, tel:c.tel||'', cidade:c.cidade||''});
-    else { if(!j.tel) j.tel = c.tel||''; if(!j.cidade) j.cidade = c.cidade||''; }
+    if(!j) m.set(k, {nome:c.nome, tel:c.tel||'', cidade:c.cidade||'', freteCidade:h.freteCidade||''});
+    else { if(!j.tel) j.tel = c.tel||''; if(!j.cidade) j.cidade = c.cidade||''; if(!j.freteCidade) j.freteCidade = h.freteCidade||''; }
   });
   return m;
 }
-function clientesListaRender(){
-  const dl = document.getElementById('clientesLista');
-  if(dl) dl.innerHTML = [...clientesConhecidos().values()].slice(0,400).map(c=>`<option value="${esc(c.nome)}">${esc([c.cidade, c.tel].filter(Boolean).join(' · '))}</option>`).join('');
+let clienteAuto = null;   // dados que o app preencheu sozinho (para trocar ou limpar ao mudar de cliente)
+function clientesBusca(q){
+  const t = textoNome(q), dig = soDigitosTel(q), todos = [...clientesConhecidos().values()];
+  if(!t || clientesConhecidos().has(t)) return todos.filter(c=>textoNome(c.nome)!==t).slice(0,6);   // vazio ou já escolhido: os mais recentes
+  const ini = todos.filter(c=>textoNome(c.nome).startsWith(t));
+  const meio = todos.filter(c=>!ini.includes(c) && (textoNome(c.nome).includes(t) || textoNome(c.cidade).includes(t) || (dig.length>=4 && soDigitosTel(c.tel).includes(dig))));
+  return ini.concat(meio).slice(0,6);
 }
-// Nome igual ao de um cliente conhecido: traz telefone e cidade. Não apaga o que foi digitado à mão.
+// Acha a cidade do cliente na tabela de frete ("Itapetinga - BA" = "Itapetinga")
+function cidadeDaTabelaFrete(cidade){
+  const n = v=>textoNome(v).replace(/[^a-z0-9]+/g,' ').trim(), semUf = v=>n(v).replace(/ [a-z]{2}$/,'');
+  if(!n(cidade)) return '';
+  const igual = FRETE_CIDADES.find(c=>n(c.cidade)===n(cidade));
+  if(igual) return igual.cidade;
+  const ufDe = v=>(n(v).match(/ ([a-z]{2})$/)||[])[1] || '';
+  const parecidas = FRETE_CIDADES.filter(c=>semUf(c.cidade)===semUf(cidade) && (!ufDe(cidade) || !ufDe(c.cidade) || ufDe(cidade)===ufDe(c.cidade)));
+  return parecidas.length===1 ? parecidas[0].cidade : '';
+}
+function clientePreencherFrete(c){
+  const antes = clienteAuto && clienteAuto.frete;
+  if(state.freteCidade && state.freteCidade !== antes) return '';   // cidade de entrega escolhida à mão: não mexe
+  const nova = cidadeDaTabelaFrete(c.freteCidade) || cidadeDaTabelaFrete(c.cidade);
+  state.freteCidade = nova;
+  freteCidadeSel.value = nova;
+  return nova;
+}
+// Tocou no cliente da lista: traz tudo do cadastro
+function clienteEscolher(nome){
+  const c = clientesConhecidos().get(textoNome(nome));
+  if(!c) return;
+  document.getElementById('cliNome').value = c.nome;
+  document.getElementById('cliTel').value = c.tel;
+  document.getElementById('cliCidade').value = c.cidade;
+  const frete = clientePreencherFrete(c);
+  clienteAuto = {nome:c.nome, tel:c.tel, cidade:c.cidade, frete};
+  clienteListaFechar();
+  document.getElementById('rpNome').value = c.nome; document.getElementById('rpTel').value = c.tel;
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  clienteListaFechar();
+  renderOrcamento(); renderRapido(); agendarRascunho();
+}
+function clienteLimpar(id){
+  ['cliNome','cliTel','cliCidade','rpNome','rpTel'].forEach(x=>{ document.getElementById(x).value = ''; });
+  if(clienteAuto && clienteAuto.frete && state.freteCidade === clienteAuto.frete){ state.freteCidade = ''; freteCidadeSel.value = ''; }
+  clienteAuto = null;
+  renderOrcamento(); renderRapido(); agendarRascunho();
+  document.getElementById(id).focus(); clienteListaAbrir(id);
+}
+function clienteListaFechar(){ document.querySelectorAll('.cli-lista').forEach(b=>{ b.innerHTML = ''; }); }
+function clienteListaAbrir(id){
+  const v = document.getElementById(id).value, achados = clientesBusca(v), box = document.getElementById(id+'Lista');
+  const limpar = v.trim() ? `<button type="button" class="cli-op cli-limpar" onclick="clienteLimpar(${jsArg(id)})">✕ Limpar e escolher outro cliente</button>` : '';
+  box.innerHTML = (achados.length ? '<div class="cli-tit">Clientes já cadastrados</div>' : '') + achados.map(c=>`<button type="button" class="cli-op" onclick="clienteEscolher(${jsArg(c.nome)})"><b>${esc(c.nome)}</b><span>${esc([c.cidade, c.tel].filter(Boolean).join(' · ') || 'sem telefone e cidade')}</span></button>`).join('') + limpar;
+}
+function clienteInfoRapido(){
+  const el = document.getElementById('rpCliInfo'), c = clientesConhecidos().get(textoNome(document.getElementById('cliNome').value));
+  const cid = document.getElementById('cliCidade').value.trim();
+  el.textContent = c ? '✓ Cliente já cadastrado' + (cid ? ' · ' + cid : '') : '';
+}
+// Nome digitado inteiro, sem tocar na lista. Não apaga telefone nem cidade digitados à mão.
 function clienteCompletar(nome){
   const todos = clientesConhecidos(), c = todos.get(textoNome(nome));
-  if(!c) return;
   const tel = document.getElementById('cliTel'), cid = document.getElementById('cliCidade'), rt = document.getElementById('rpTel');
+  if(!c){
+    // cliente novo: não deixa o telefone do cliente anterior no nome de outra pessoa
+    const a = clienteAuto, n = textoNome(nome), an = a ? textoNome(a.nome) : '';
+    if(a && n && !n.includes(an) && !an.includes(n)){
+      if(tel.value === a.tel) tel.value = '';
+      if(cid.value === a.cidade) cid.value = '';
+      if(a.frete && state.freteCidade === a.frete){ state.freteCidade = ''; freteCidadeSel.value = ''; }
+      clienteAuto = null; rt.value = tel.value;
+      renderOrcamento(); renderRapido();
+    }
+    clienteInfoRapido();
+    return;
+  }
   const deOutro = (v, campo)=> !v.trim() || [...todos.values()].some(x=>x!==c && x[campo] && (campo==='tel' ? soDigitosTel(x.tel)===soDigitosTel(v) : textoNome(x[campo])===textoNome(v)));
-  let mudou = false;
-  if(soDigitosTel(tel.value)!==soDigitosTel(c.tel) && deOutro(tel.value,'tel')){ tel.value = c.tel; mudou = true; }
-  if(textoNome(cid.value)!==textoNome(c.cidade) && deOutro(cid.value,'cidade')){ cid.value = c.cidade; mudou = true; }
-  if(rt) rt.value = tel.value;
-  if(mudou && c.tel) toast('Cliente já cadastrado: ' + c.nome);
+  if(soDigitosTel(tel.value)!==soDigitosTel(c.tel) && deOutro(tel.value,'tel')) tel.value = c.tel;
+  if(textoNome(cid.value)!==textoNome(c.cidade) && deOutro(cid.value,'cidade')) cid.value = c.cidade;
+  rt.value = tel.value;
+  const frete = clientePreencherFrete(c);
+  clienteAuto = {nome:c.nome, tel:c.tel, cidade:c.cidade, frete};
+  renderOrcamento(); renderRapido();
 }
 ['cliNome','rpNome'].forEach(id=>{
-  const el = document.getElementById(id);
-  el.setAttribute('list','clientesLista');
-  el.addEventListener('focus', clientesListaRender);
+  const el = document.getElementById(id), box = document.createElement('div');
+  box.className = 'cli-lista'; box.id = id+'Lista';
+  el.insertAdjacentElement('afterend', box);
+  box.addEventListener('mousedown', e=>e.preventDefault());   // o toque na lista não tira o foco antes da escolha
+  el.addEventListener('focus', ()=>clienteListaAbrir(id));
+  el.addEventListener('input', ()=>clienteListaAbrir(id));
+  el.addEventListener('blur', ()=>setTimeout(()=>{ if(document.activeElement !== el) box.innerHTML = ''; }, 300));
   el.addEventListener('change', ()=>{ if(id==='rpNome') document.getElementById('cliNome').value = el.value; clienteCompletar(el.value); });
 });
 function rpSyncCliente(){
@@ -7347,6 +7429,7 @@ function renderRapido(){
   outro.textContent = 'O frete deste orçamento foi definido no Orçamento completo (valor manual ou sem frete). Toque em uma das opções acima para trocar.';
   const cid = document.getElementById('rpCidade');
   if(document.activeElement !== cid){ cid.value = modo === 'tabela' ? (state.freteCidade || '') : ''; document.getElementById('rpCidades').innerHTML = ''; }
+  clienteInfoRapido();
   rpRenderItens();
   rpRenderResumo();
 }
